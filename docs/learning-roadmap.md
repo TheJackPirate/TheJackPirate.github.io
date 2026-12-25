@@ -1,0 +1,315 @@
+# 从后端开发到 ROS 2 工程部署：10 周学习路线
+
+> 适用背景：有多年后端开发经验，目标是转向 ROS 2 / 机器人工程部署方向。
+> 目标：ROS/机器人应用开发（保底），并向具身智能工程部署层过渡（目标）。
+> 时间投入：每天 6–8 小时全职学习；核心 8 周 + 具身衔接 2 周，共 10 周。
+> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic（2026-12 修订版）。
+
+## 一、定位与能力策略
+
+**岗位判断**：算法/研究线（VLA、强化学习、Sim2Real）普遍要求硕士及以上，且看重论文与实验室经历；工程/部署线看重系统集成、真机闭环和故障排查，学历权重低。既有的后端开发经验在“多节点系统编排、服务治理、异常处理”上可直接折算，不需要从零补运动控制或强化学习算法。
+
+**结论**：以 10 周内可验证的产出——GitHub 仓库、演示视频、技术博客、硬件闭环记录——作为能力证明。面试时讲“遇到过什么问题、怎么定位、怎么改”的工程叙事，而不是“学过什么”。
+
+**投递策略**：同时投两类岗位，两条腿走路。
+
+- 保底：ROS/ROS 2 应用开发、机器人软件工程师（岗位数量相对多）。
+- 目标：具身智能系统集成/部署工程师（竞争者基数小，但对项目证据要求高）。
+
+**三个高价值技术点（竞争力所在）**：
+
+1. **ROS 2 多节点系统编排（Launch + Action + TF2）**：不是会写单个发布者/订阅者，而是能组织多节点协同系统。VLA 模型输出动作指令后，靠 ROS 2 Action 下发给导航栈或机械臂控制器，靠 TF2 处理坐标变换。既有的服务编排经验在这里直接迁移。
+2. **Nav2 导航栈配置与调参（Costmap + 行为树）**：不需要从零写规划算法，但需要能配置 Costmap 膨胀半径、调整行为树、排查“机器人为什么卡在某个点”。这是工程交付层的核心能力。
+3. **micro-ROS 或 LeRobot 的真机/硬件闭环**：纯仿真项目在工程岗筛选中说服力有限。“碰过真实硬件并让它和 ROS 2 通信”是分水岭。
+
+## 二、技术栈与硬件基线
+
+### 2.1 为什么用 Jazzy 而不是 Humble
+
+原计划基于 Ubuntu 22.04 + ROS 2 Humble。按 2026 年 12 月的时间点，这套组合已不合适：
+
+| 组合 | 支持截止 | 仿真 | 现状 |
+| --- | --- | --- | --- |
+| Ubuntu 22.04 + ROS 2 Humble | 2027-05 | TurtleBot3 走 Gazebo Classic 11（已 EOL）；Fortress 需单独装 `ignition-fortress` | 不推荐作为新学习基线 |
+| Ubuntu 24.04 + ROS 2 Jazzy | 2029-05 | Gazebo Harmonic（`gz sim`，随 `ros-jazzy-ros-gz` 安装） | **推荐** |
+
+Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配好 TurtleBot3 + Gazebo Harmonic + Nav2；MoveIt 2、`pymoveit2`、`bcr_arm` 均有 Jazzy 版本；教程与二进制包还在维护期。只有需要维护旧项目时才选 Humble。
+
+### 2.2 显卡现实：先排除跑不了的东西
+
+- **AMD 显卡**：Linux 下 `amdgpu` 开源驱动可用，Gazebo Harmonic、RViz2、MuJoCo 都能跑。
+- **Isaac Sim / Isaac Lab 跑不了**：官方要求 NVIDIA RTX 显卡（带 RT Core，最低档也在 RTX 3070/4080 级别），AMD 显卡及入门级 NVIDIA 显卡不在支持范围。**不要把时间花在装 Isaac Sim 上**，第 9–10 周的具身项目用 Gazebo/MuJoCo + LeRobot 即可。
+- **需要 GPU 训练时**：本地可试 ROCm（Datawhale 有 AMD 实测专区）；更稳妥的是按量付费云 GPU，只跑训练、不在云上搭环境。
+
+### 2.3 双系统还是 WSL2
+
+**首选 Ubuntu 24.04 双系统**：性能零损耗、全部内存归 Ubuntu 使用、USB 设备直通简单（ESP32/SO-101 插上即用）。代价是需要分区（100–150GB）和重启切换。
+
+安装要点：
+
+1. 在 Windows 关闭“快速启动”（控制面板 → 电源选项 → 选择电源按钮的功能）。
+2. Secure Boot 可以保留（Ubuntu 有签名，`amdgpu` 是内核自带驱动），遇到启动问题再关，不必一开始就关。
+3. 安装时选“与 Windows 共存”，注意不要覆盖 Windows 引导分区。
+4. 装完验证：`glxinfo -B | grep "OpenGL renderer"` 应显示 AMD 显卡型号；`gz sim --version` 应输出 8.x。
+
+**备选 WSL2**：`wsl --install -d Ubuntu-24.04`。前提是 Windows 10 21H2 以上且 `wsl --version` 能看到 WSLg。WSL2 的 GPU 透传依赖 Windows 侧驱动，不要在 WSL 里再装 Linux 显卡驱动。验证 `glxinfo -B`：如果显示 `llvmpipe`，说明在走 CPU 软件渲染，可尝试 `export MESA_LOADER_DRIVER_OVERRIDE=d3d12`；Gazebo 窗口黑屏时优先排查图形栈，而不是重装 ROS。另外，若需在 WSL 内运行 micro-ROS Agent 或连接 USB 设备，WSL2 需通过 `usbipd-win` 绑定串口，步骤多于双系统，这也是首选双系统的原因之一。
+
+### 2.4 安装清单（Jazzy）
+
+```bash
+# 1. ROS 2 Jazzy（官方 apt 源）
+sudo apt install software-properties-common curl -y
+sudo add-apt-repository universe
+export ROS_APT_SOURCE_VERSION=$(curl -s https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | grep -F "tag_name" | awk -F\" '{print $4}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+sudo apt update
+sudo apt install ros-jazzy-desktop ros-dev-tools
+echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
+
+# 2. Gazebo Harmonic（ros_gz 会拉入 gz-harmonic，无需单独加 Gazebo 源）
+sudo apt install ros-jazzy-ros-gz
+
+# 3. Nav2 + SLAM Toolbox + TurtleBot3 仿真
+sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox 'ros-jazzy-nav2-minimal-tb*'
+
+# 4. MoveIt 2
+sudo apt install ros-jazzy-moveit
+
+# 5. 常用工具
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-tf2-tools ros-jazzy-tf2-ros ros-jazzy-urdf-tutorial graphviz mesa-utils
+
+# 6. 可选：中间件与 Python 机械臂接口
+sudo apt install ros-jazzy-pymoveit2
+```
+
+> 国内网络可用 FishROS 一键脚本装 ROS 2，但注意选 Jazzy；Gazebo 与 MoveIt 仍建议按上面的 apt 命令装，便于排查。
+
+**验证（全部通过才算环境就绪）**：
+
+```bash
+ros2 run demo_nodes_cpp talker      # 终端 A
+ros2 run demo_nodes_py listener     # 终端 B，看到 "I heard [Hello World]"
+gz sim --version                    # 应输出 Gazebo Sim, version 8.x
+ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False   # RViz + Gazebo 能起来
+```
+
+### 2.5 如果必须用 Humble
+
+原文档里的命令有两处需要更正：
+
+- 包名不是 `gz-fortress`，Fortress 的元包是 `ignition-fortress`，启动命令是 `ign gazebo`，不是 `gz sim`。
+- TurtleBot3 在 Humble 下用的是 Gazebo Classic 11（`ros-humble-gazebo-ros-pkgs` + `export TURTLEBOT3_MODEL=burger`），不要和 Fortress 混装。
+
+```bash
+sudo apt install ros-humble-desktop
+sudo apt install ignition-fortress          # 不是 gz-fortress
+sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-slam-toolbox
+sudo apt install ros-humble-moveit
+sudo apt install ros-humble-turtlebot3-gazebo ros-humble-turtlebot3-teleop
+pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令是 ign gazebo，不是 gz sim
+```
+
+### 2.6 代码同步
+
+统一用 Git：在 GitHub 建 `ros2-learning` 仓库，多台设备 clone 同一份代码。每天学习结束 `git add && git commit && git push`，换机器 `git pull`。`.gitignore` 排除 `build/`、`install/`、`log/`、`*.bag`、地图/训练数据等大文件；地图、bag、模型权重单独用网盘或移动硬盘同步。
+
+## 三、10 周路线总览
+
+按 2026-12-28（周一）开始排期。**2027 年春节是 2 月 6 日（周六）**，正好落在第 6 周，因此第 6 周改为“轻量周”（可远程或轻量设备完成的文档、复盘、博客），MoveIt 实操顺延到第 7 周。若晚一周开始，整体顺延，春节周永远是轻量周。
+
+| 周次 | 日期 | 主题 | 主要产出 | 验收标准 |
+| --- | --- | --- | --- | --- |
+| W1 | 12/28–01/03 | ROS 2 通信基础 | Turtlesim 画圆节点、Action 客户端、Launch、博客 2 篇 | 见《第一周行动计划》 |
+| W2 | 01/04–01/10 | URDF/Xacro + TF2 + RViz2 | 自己的 `my_robot_description` 包 | `view_frames` 出现完整 TF 树；RViz 中关节可动 |
+| W3 | 01/11–01/17 | Gazebo Harmonic 入门 | 机器人 URDF 放进 Gazebo，键盘遥控 | `gz sim` 中模型可控，`/odom`、`/scan` 有数据 |
+| W4 | 01/18–01/24 | SLAM + Nav2 定位导航 | 建图、保存地图、设目标点自主导航 | `tb3_simulation_launch.py` 能完成一次导航 |
+| W5 | 01/25–01/31 | Nav2 调参 | 调参记录（膨胀半径/控制器/行为树） | 同一目标点前后对比数据可复现 |
+| W6 | 02/01–02/07（春节） | 轻量周：MoveIt 文档 + 复盘 | 笔记、博客、Panda demo 截图 | 轻量设备能跑 `demo.launch.py` |
+| W7 | 02/08–02/14 | MoveIt 2 + ros2_control | 机械臂抓取/放置闭环 | 仿真中完成一次“识别→规划→抓取” |
+| W8 | 02/15–02/21 | 真机/硬件闭环 | ESP32 micro-ROS 节点或 SO-101 采集/训练 | 硬件出现在 `ros2 node list` 或真机评估视频 |
+| W9 | 02/22–02/28 | 具身衔接项目 | LLM → JSON → ROS 2 Action → Nav2/MoveIt | 文本指令驱动仿真机器人完成任务 |
+| W10 | 03/01–03/07 | 收尾与作品整理 | 仓库 README、演示视频、作品集 | 两个项目可被陌生人按 README 跑通 |
+
+### 第 1 周：ROS 2 通信基础
+
+详细日程见 [第一周行动计划](week1-plan.md)。目标：能独立写出包含 3 个以上节点、通过 Launch 启动、有 TF 变换的最小系统。
+
+- 按 Jazzy 官方 Tutorials 顺序走：Nodes → Topics → Services → Actions → Parameters → Launch。
+- 用 Turtlesim 跑通所有通信组件；**重点手写 Action 客户端**（长任务带反馈和取消），这是后续 VLA 指令下发的核心机制。
+- TF2 只要求理解静态广播/监听与 `map → odom → base_link` 坐标链，不展开动态 TF。
+- 产出：`circle_driver.py`、`rotate_client.py`、`bringup_turtle.launch.py`、博客开篇帖 + 第一周复盘。
+
+### 第 2 周：URDF/Xacro + TF2 + RViz2
+
+目标：从“会看 TF”到“能描述一个机器人”。
+
+- 用 `urdf_tutorial` 跑通 link/joint/visual/collision/inertial；再写 Xacro 参数化版本。
+- 建 `my_robot_description` 包：`robot_state_publisher` + `joint_state_publisher_gui` + `rviz2`。
+- 理解 TF 是 `robot_state_publisher` 根据 URDF 和关节状态自动发布的，不是手写。
+- 产出：可复用的 URDF/Xacro 包；`ros2 run tf2_tools view_frames` 生成的 `.gv` 并用 `dot -Tpdf` 转成 PDF 截图。
+
+### 第 3 周：Gazebo Harmonic 入门
+
+目标：把模型放进物理仿真并让它动起来。
+
+- `gz sim` 基础：世界 SDF、spawn 模型、`gz topic -l`、`ros_gz_bridge`。
+- 给自己的差速小车加 Gazebo 插件（diff drive、lidar），用 `ros2 topic pub /cmd_vel` 或键盘遥控。
+- 注意：Jazzy 的 Nav2 仍默认使用 `geometry_msgs/Twist`，可通过 `enable_stamped_cmd_vel` 参数切换为 `TwistStamped`；自己写节点前先 `ros2 topic info /cmd_vel -v` 确认消息类型。
+- 产出：`my_robot_gazebo` 包 + 启动文件；`ros2 topic hz /scan`、`/odom` 有稳定输出。
+
+### 第 4 周：SLAM 建图 + Nav2 定位导航
+
+目标：跑通“建图 → 保存地图 → 加载地图 → 设目标点 → 自主导航”。
+
+```bash
+# 建图（SLAM）
+ros2 launch nav2_bringup tb3_simulation_launch.py slam:=True headless:=False
+# 用 RViz 的 2D Goal Pose 或键盘遥控走一圈，然后保存
+ros2 run nav2_map_server map_saver_cli -f ~/map
+# 用保存的地图导航
+ros2 launch nav2_bringup tb3_simulation_launch.py map:=$HOME/map.yaml headless:=False
+```
+
+- 不要用 `bringup_launch.py use_sim_time:=true` 单独启动：它需要显式传 `map:=` 或 `slam:=True`，且不会启动 Gazebo 仿真器和机器人模型，容易卡在“机器人不动”。
+- 产出：`map.pgm`/`map.yaml`、一次自主导航的录屏、`view_frames` 截图。
+
+### 第 5 周：Nav2 调参
+
+目标：从“能跑”到“能解释为什么能跑”。
+
+- Costmap：`inflation_radius`、`robot_radius`、`obstacle_layer`、`voxel_layer`。
+- 控制器：DWB / MPPI 参数；规划器：NavFn / Smac Planner。
+- 行为树：找到 `navigate_to_pose_w_replanning_and_recovery.xml`，改一处 recovery 并观察日志。
+- 产出：调参记录（例如“膨胀半径 0.3 → 0.5 后路径变化”），带 RViz 截图和前后对比。
+
+### 第 6 周：春节轻量周
+
+目标：不依赖主力开发机也能保持进度。
+
+- 在轻量设备上装 `ros-jazzy-moveit` 跑 `ros2 launch moveit_resources_panda_moveit_config demo.launch.py`（纯 RViz 规划，不启 Gazebo），观察 MotionPlanning 插件；不要跑 Gazebo + Nav2 全栈。
+- 读 MoveIt 2 官方教程：URDF/SRDF、Planning Group、`ros2_control` 控制器。
+- 补写博客、整理代码 commit、复盘前 5 周卡点。
+- 产出：MoveIt 笔记、Panda demo 截图、至少 1 篇博客。
+
+### 第 7 周：MoveIt 2 + ros2_control + Gazebo 抓取
+
+目标：在仿真中完成“规划轨迹 → 抓取 → 放置”。
+
+- 用 MoveIt Setup Assistant 生成配置包：`ros2 launch moveit_setup_assistant setup_assistant.launch.py`。
+- Gazebo + `ros2_control` 集成：`joint_state_broadcaster`、`joint_trajectory_controller`。
+- Python 接口用官方 `moveit_py` 或 `pymoveit2`（不要用 ROS 1 时代的 “MoveIt Commander” 说法）。
+- 可选：直接跑 `bcr_arm`（`github.com/blackcoffeerobotics/bcr_arm`，支持 Humble+Fortress、Jazzy+Harmonic、Isaac Sim）再改造。
+- 产出：抓取演示视频 + 代码仓库；能讲清楚 MoveIt 的 action 接口和 `ros2_control` 的职责边界。
+
+### 第 8 周：真机/硬件闭环
+
+目标：让“仿真里的东西”碰到真实硬件，记录仿真与现实的差距。
+
+**方案 A（低成本，推荐）：ESP32 + micro-ROS**
+
+```bash
+# ESP-IDF 环境内
+. $IDF_PATH/export.sh
+pip3 install catkin_pkg colcon-common-extensions lark
+idf.py add-dependency "micro-ros/micro_ros_espidf_component^24"   # Jazzy 用 ^24；Humble 用 ^22
+idf.py set-target esp32s3
+idf.py menuconfig        # 配 WiFi 与 micro-ROS 设置
+idf.py build flash monitor
+# 主机侧 Agent（Docker，UDP 8888）
+docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -v6
+```
+
+验收：`ros2 node list` 出现 ESP32 节点，`ros2 topic echo /<topic>` 能收到计数器。
+
+**方案 B：LeRobot + SO-101**
+
+- 安装用 `pip install lerobot`（LeRobot 原生支持 `--robot.type=so101`），不是某个名为 `so101` 的 PyPI 包；具体 calibrate/teleoperate/record 脚本路径以 LeRobot 当前文档为准。
+- 成本：官方标价约 €114/臂；遥操作通常需要主从两臂 + 3D 打印件 + 摄像头，实际约 1800–2500 元。
+- 流程：遥操作采集 10 个抓取 episode → 训练 ACT → 真机评估。入门级 GPU 可跑小批量验证流程，正式训练用云 GPU。
+- 产出：训练日志 + 真机评估视频 + 一篇“仿真与现实差异”记录（传感器噪声、延迟、标定误差）。
+
+### 第 9 周：具身智能衔接项目（作品集核心）
+
+目标：把前面技能串成“有具身感”的项目。
+
+- 架构：文本指令 → LLM API（OpenAI 兼容接口）→ JSON 动作序列 → 校验（pydantic）→ ROS 2 Action（Nav2 `NavigateToPose` / MoveIt 轨迹）→ 执行反馈 → 失败重试或降级。
+- JSON 示例：`{"action":"navigate","target":"table","x":1.2,"y":0.8,"yaw":1.57}`。
+- 用仿真即可，不要求真机；重点在“LLM 输出如何映射到 ROS 2 接口、反馈怎么回传、失败怎么处理”。
+- 产出：GitHub 仓库 + 架构图 + 技术博客。
+
+### 第 10 周：收尾与作品整理
+
+- 仓库 README：环境要求、一键启动命令、演示 GIF/视频链接、架构图、踩坑记录。
+- 作品集：两个项目（ROS 2 多节点系统 + 具身衔接项目），每条用“做了什么 → 用了什么 → 结果/指标”写。
+- 面试准备：Action 的 goal/feedback/result 生命周期、TF 树、Nav2 Costmap 膨胀、`ros2_control` 与 MoveIt 的分工、Sim2Real 差异。
+- 缓冲：补前面欠的账，不排新内容。
+
+## 四、权威学习资料
+
+| 资料 | 链接 | 用法 |
+| --- | --- | --- |
+| ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html | 第 1–2 周主线，按顺序做 |
+| Nav2 官方文档 | https://docs.nav2.org/ | 第 4–5 周；先看 Jazzy Quickstart |
+| MoveIt 2 官方教程 | https://moveit.picknik.ai/ | 第 6–7 周；Setup Assistant 教程 |
+| Gazebo Harmonic 文档 | https://gazebosim.org/docs/harmonic/ | 第 3 周；`gz sim` 命令与 SDF |
+| micro-ROS 官方教程 | https://micro.ros.org/ | 第 8 周；ESP-IDF 组件示例 |
+| LeRobot | https://github.com/huggingface/lerobot | 第 8 周；SO-101 数据采集与 ACT |
+| Datawhale 具身智能教程 | https://github.com/datawhalechina/dive-into-embodied-ai | 中文体系化补充；含 AMD ROCm 专区 |
+| bcr_arm | https://github.com/blackcoffeerobotics/bcr_arm | 第 7 周机械臂仿真改造底座 |
+| FishROS 文档 | https://fishros.com/ | 国内网络装 ROS 2 的快捷方式 |
+| 综述：Learning-based legged locomotion | Ha et al., IJRR 2025, 44(8):1396–1427, DOI 10.1177/02783649241312698 | 只读摘要与结论，建立术语框架 |
+
+## 五、过渡到具身智能：工程部署线
+
+具身智能开发分两条线：**算法/学习线**（VLA、强化学习、Sim2Real）和**工程/部署线**（系统集成、真机部署、数据闭环）。后端背景更适合后者。
+
+行业里逐渐形成的分层是：通用大模型负责 S2 慢思考（理解指令、拆解长程任务），专用 VLA/策略负责 S1 高频视觉操作闭环，底层运控负责 S0 运动控制与力反馈。工程部署层正好卡在 S2 与 S1/S0 的接缝处——把模型输出变成安全的 Action Goal、处理反馈和异常、保证实时性与硬件约束。
+
+**具体过渡步骤**：
+
+1. **理解“大模型 ↔ ROS 2”的桥接**：LLM/VLA 输出结构化指令，通过 ROS 2 Action/Service 下发给导航栈和机械臂控制器。最小项目就是第 9 周的“文本指令 → JSON → Action”。
+2. **用 LeRobot 走一遍“采集 → 训练 → 部署”闭环**：不需要从头训练 VLA，重点是理解“数据质量决定模型效果”。
+3. **选一个方向做“有具身感”的项目**：
+   - 方向 A（偏系统集成）：LLM 解析指令 → ROS 2 下发目标 → Nav2 导航 → MoveIt 2 抓取。
+   - 方向 B（偏数据闭环）：LeRobot 采集 50 次抓取示范，训练 ACT 或 Diffusion Policy，仿真评测，分析失败案例。
+
+**招聘 JD 对工程部署层的描述**：“能够与控制、硬件、系统工程师协作，将 VLA 模型输出的动作或高层决策接入机器人控制系统，实现真实机器人上的闭环执行。”要求是了解 ROS/ROS 2、坐标系、传感器数据、控制接口、轨迹执行，而不是要求独立训练 VLA。
+
+**面试话术**：讲清楚 LLM 输出的 JSON 怎么映射到 ROS 2 Action Goal、Nav2/MoveIt 的反馈怎么回传给上层、失败时怎么降级（超时、目标不可达、规划失败重试）。
+
+## 六、应对 AI 冲击：Skydive 之后
+
+### 发生了什么（2026-11 至 2026-12）
+
+- **Skydive**：OpenAI 于 2026-12-14 发布的实时电脑操作工具，基于 GPT-6.1 Terra；官方称电脑操作响应速度是此前 Computer Use 的 17 倍（默认）/26 倍（最快），OSWorld 2.1 单任务耗时从约 11 分钟降到 2 分钟。
+- **机器人侧实验**：Tutor Intelligence 把四路摄像头画面和按钮放到网页上，Skydive 零样本、首次尝试约 66 秒把积木放进盒子；CloudChef 用它控制没见过的双臂机器人装礼盒，并能自我纠错。
+- **但长程任务仍会失败**：宇树 G1 仿真中，团队尝试 5 次后用 37 秒把饮料罐放进抽屉，但随后 118 秒始终没能关上抽屉；机器人能完成单段操作，做不到需要步步闭环的长程全身任务，且“看屏幕点按钮”的接口限制了精度与速度。
+- **OpenAI 解散独立机器人团队**（2026-11 报道）：公司称 GPT-6 Astra 等通用模型已能直接应用于机器人领域，机器人仍是长期愿景，但研发逻辑从“做专用模型”转向“用通用模型赋能”。
+- **优必选对比测试**：Astra 直接控制 Walker C1 抓魔方，约 70 分钟、约 9558 万 Token、约 579 美元，最终未完成；Astra 调用自研 VLA 抓福袋，约 5 分钟、约 17 美元完成。仿真叠碗：Astra 直控 40 次动作未完成；Astra + Thinker-WM 完成后，Token 消耗减少 83.6%、API 费用减少 74.2%。
+
+### 被冲击的部分
+
+纯“界面胶水”式工作：写简单 Qt 界面调几个 ROS 服务、做固定流程的按钮控制逻辑。如果只是“把已有能力拼起来”，通用大模型加上可操作界面，确实可能替代一部分。
+
+### 不会被替代的部分
+
+1. **Skydive 是“看屏幕点按钮”，不是直接控制底层**：它依赖一个已搭好的控制界面。谁来做这个界面？谁把机器人底层（电机、传感器、总线）抽象成可被界面调用的服务？谁保证真机上的实时性和可靠性？这些仍是机器人应用开发的活。
+2. **精细操作和力反馈是通用大模型的硬伤**：通用模型缺少力触觉信息，凭视觉判断“完成了”就停止，容易撞机；长程任务还会出现“记住目标、忘记进度”的问题。
+3. **真实场景的数据和部署经验无法被替代**：基础模型越强大，针对特定场景的部署经验和运行数据越珍贵。
+
+### 个人定位
+
+通用模型替代的是决策层的部分规则逻辑，但机器人应用开发的核心价值在执行层的可靠性和系统集成——把模型输出变成安全的 Action Goal、处理反馈和异常、保证实时性和硬件约束。模型越强大，把模型能力安全落到真机上的工程能力反而越稀缺。
+
+本路线里的 Launch 多节点编排、Nav2 调参、TF2 坐标变换、micro-ROS 硬件闭环、Sim2Real 差距处理，都是“让机器人系统在真实物理世界里可靠运行”的工程能力，是 Skydive 类工具不会帮忙排查的。
+
+## 七、关键提示与风险
+
+- **不要照搬 90 天转算法岗的路线**：那类路线走仿真训练 + 强化学习 + Sim2Real，学历门槛高（硕士占比极高），与本路线定位不同。
+- **纯仿真项目说服力有限**：仿真项目是入场券，但尽量加入真机或硬件环节（哪怕 ESP32 最小规模）。
+- **ROS 岗位数量少但有效竞争比低**（经验判断，投递前需自行在招聘平台核实目标城市在招数量）：前提是用项目产出证明自己，而不是指望“学完 ROS 就能投”。
+- **不要停在“写节点练习题”阶段**：真正具备机器人开发感觉的是 TF2 + URDF + 可视化，以及自己从头搭一个最小系统、再做一次实质性改造。
+- **ROS 社区对后端语言不友好**：包和文档绝大多数是 C++/Python，C++/Python 绕不开，Java 等语言只能作为理解框架的跳板或通过 rosbridge 做外围控制。
+- **全职学习的节奏**：每天 6–8 小时，卡住时优先保证“能跑通”而不是“全学懂”，细节在改造项目中补。
+- **预算**：ESP32 + micro-ROS 约 30–100 元；SO-101 主从两臂 + 配件约 1800–2500 元；云 GPU 按量付费。
