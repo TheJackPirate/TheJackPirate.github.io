@@ -9,7 +9,7 @@
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](docs/week1-execution.md)
 - [文档修订与检查记录](docs/review-notes.md)
 
-> 博客发布须知：GitHub Pages 的 Jekyll 默认只转换带 YAML front matter 的 Markdown（README.md 会被当作首页 `index.html`）。正式写博客时在每篇开头加 `---` 的 `title`/`date` 等字段，再把链接改成无扩展名路径。
+> 发布须知：GitHub Pages 的 Source 已设为 `main` 分支的 `/docs` 目录，站点首页是 `docs/index.md`。仓库根目录的 `README.md` 只用于 GitHub 仓库首页展示，不参与 Pages 构建；新增文档放进 `docs/` 并在 `docs/index.md` 里加链接。
 
 ## 环境基线
 

@@ -1,0 +1,18 @@
+---
+title: ROS 2 学习路线与第一周计划
+---
+
+# ROS 2 学习路线与第一周计划
+
+从后端开发到 ROS 2 工程部署：10 周学习路线与第一周行动计划。
+
+## 文档
+
+- [学习路线（能力策略 + 10 周计划 + 环境基线）](learning-roadmap.md)
+- [第一周行动计划（2026-12-28 至 2027-01-03）](week1-plan.md)
+- [第一周任务执行清单（每日任务 + 资料准备 + 记录）](week1-execution.md)
+- [文档修订与检查记录](review-notes.md)
+
+## 环境基线
+
+Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic；双系统优先，WSL2 备选；Isaac Sim 不支持 AMD 显卡，本路线不涉及。
