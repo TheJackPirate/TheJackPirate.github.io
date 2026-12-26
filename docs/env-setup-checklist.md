@@ -501,7 +501,16 @@
   python3 -m venv ~/.venvs/<项目名>
   source ~/.venvs/<项目名>/bin/activate
   ```
-  ROS 2 的 Python 节点使用系统 Python 与 apt 包；运行 ROS 节点前不要激活无关 venv（PEP 668 下系统 Python 直接 `pip install` 会报 `externally-managed-environment`，属正常现象，不要用 `--break-system-packages` 绕过）。
+  - `mkdir -p ~/.venvs`：创建统一的虚拟环境存放目录（已存在时不报错）。
+  - `python3 -m venv ~/.venvs/<项目名>`：创建独立环境，该目录内有自己的 `python`、`pip` 和 `site-packages`，不会修改系统 Python。
+  - `source ~/.venvs/<项目名>/bin/activate`：激活环境，提示符前出现 `(项目名)`，之后 `pip install` 只装进该环境；`deactivate` 退出。
+  - **环境准备阶段不用为具体项目建 venv**：只需确认 `python3-venv`、`python3-full` 已装（见 4.2），并做一次可用性验证：
+    ```bash
+    python3 -m venv /tmp/venv-test && /tmp/venv-test/bin/python -c "import sys; print(sys.prefix)" && rm -rf /tmp/venv-test
+    ```
+    可以顺手 `mkdir -p ~/.venvs` 建好空目录；真正按项目创建时再到对应周做（第 8 周 `~/.venvs/lerobot`，第 9 周 `~/.venvs/llm-bridge` 等）。
+  - ROS 2 的 Python 节点使用系统 Python 与 apt 包；**运行 ROS 节点（`ros2 run`/`ros2 launch`/`colcon build`）前不要激活无关 venv**，否则虚拟环境的 Python 可能覆盖系统的 `rclpy` 等包，报 `ModuleNotFoundError`。需要同时用时，一个终端跑 ROS（不激活），另一个终端激活 venv 跑工具脚本。
+  - PEP 668 下系统 Python 直接 `pip install` 会报 `externally-managed-environment`，属正常保护，不要用 `--break-system-packages` 绕过。
 
 ## 七、IDE 与开发软件
 
