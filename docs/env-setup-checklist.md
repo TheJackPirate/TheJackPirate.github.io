@@ -524,14 +524,14 @@
   ```
   启动后打开 `~/ros2_learning` 并**信任文件夹**；在命令面板执行“安装 shell 命令”（输入 `buddy`），之后可用 `buddy .` 打开当前目录；没有该命令时直接用 IDE 的“打开文件夹”。
 - [ ] **笔记本 WSL2（三种方式任选，推荐前两种）**：
-  - **方式 A（WSL 内直接跑 CLI）**：在 WSL 终端安装 CodeBuddy Code CLI，适合 WSL 里写代码、跑 `colcon`：
+  - **方式 A（WSL 内直接跑 CLI，当前采用）**：在 WSL 终端安装 CodeBuddy Code CLI，适合 WSL 里写代码、跑 `colcon`：
     ```bash
     npm install -g @tencent-ai/codebuddy-code     # 需要 Node.js ≥ 18.20
     # 或原生二进制（不需要 Node）：curl -fsSL https://www.codebuddy.cn/cli/install.sh | bash
     codebuddy --version
     cd ~/ros2_learning && codebuddy               # 在项目目录启动
     ```
-    CLI 2.42+ 会自动识别 WSL 并使用 Linux 路径。
+    CLI 2.42+ 会自动识别 WSL 并使用 Linux 路径。**用 CLI 时不需要安装下面的 VS Code 类扩展**；需要图形化编辑时再用 `nano/vim`、直接装 VS Code 扩展，或改用方式 B/C。
   - **方式 B（Windows 侧 CodeBuddy IDE 远程连 WSL）**：CodeBuddy IDE 内置 Remote-SSH / Dev Container 能力（不要另装 VS Code 的 Remote 插件，会冲突）。在 Windows 安装 CodeBuddy IDE 后，通过远程资源管理器 / 命令面板连接 WSL 目标并打开 `~/ros2_learning`；若看不到 WSL 目标，用 Remote-SSH 兜底：
     ```bash
     # WSL 内
@@ -543,7 +543,15 @@
     ```
     然后用 Remote-SSH 连接 `wsl`。若连接报 WebSocket/1006 或 server 下载失败，检查 `%UserProfile%\.wslconfig` 的 `localhostForwarding` 是否为 `true`，并确认 CodeBuddy IDE 已更新到最新版。
   - **方式 C（VS Code 备选）**：Windows 装 VS Code + Remote - WSL（`ms-vscode-remote.remote-wsl`）+ CodeBuddy 插件，在 WSL 终端 `code .` 打开。
-- [ ] 必装扩展（CodeBuddy IDE / VS Code 通用，装在远程 WSL 侧而不是只装 Windows 侧）：
+- [ ] 图形化 IDE 必装扩展（仅当使用 CodeBuddy IDE / VS Code，装在远程 WSL 侧而不是只装 Windows 侧；纯 CLI 方式可跳过）：
+  - 安装方式：在远程 WSL 窗口按 `Ctrl+Shift+X`，搜扩展名或 ID，点 **Install in WSL: Ubuntu-24.04**；或用命令行批量装（把 `<cli>` 换成 `buddy` 或 `code`）：
+    ```bash
+    for ext in ms-python.python ms-vscode.cpptools ms-vscode.cmake-tools \
+      ranch-hand-robotics.rde-ros-2 Ranch-Hand-Robotics.urdf-editor \
+      redhat.vscode-yaml redhat.vscode-xml timonwong.shellcheck eamodio.gitlens; do
+      <cli> --install-extension "$ext"
+    done
+    ```
   - Python（`ms-python.python`）
   - C/C++（`ms-vscode.cpptools`）
   - CMake Tools（`ms-vscode.cmake-tools`）
@@ -552,13 +560,9 @@
   - YAML（`redhat.vscode-yaml`）、XML（`redhat.vscode-xml`）
   - ShellCheck（`timonwong.shellcheck`）
   - 可选：GitLens（`eamodio.gitlens`）
+  - 验证：扩展面板切到 Installed，每个条目旁显示 `WSL: Ubuntu-24.04`；搜索扩展提示“版本不兼容”时，设置中搜 `gallery` 配成 `https://marketplace.visualstudio.com` 重启；Python 扩展若提示 Pylance 不可用，卸载 Pylance 改装 BasedPyright；C/C++ 装不上就装较低版本或 clangd；终端命令不生效时设置搜 `shell` 开启 Shell Integration。
   - 注意：旧微软 ROS 扩展 `ms-iot.vscode-ros` 已弃用（2025-07），用 Ranch Hand Robotics 的 RDE 系列替代。
-- [ ] CodeBuddy IDE 常见兼容问题：
-  - 插件市场提示“版本不兼容”：设置中搜索 `gallery`，把地址配成 `https://marketplace.visualstudio.com` 后重启 IDE；
-  - Python 无语法高亮/跳转：卸载 Pylance，改装 BasedPyright（CodeBuddy FAQ 明确说明 Pylance 有签名校验问题）；
-  - C/C++ 扩展装不上：装较低版本或改用 clangd；
-  - 终端命令不生效：设置搜索 `shell`，开启 Terminal Integrated Shell Integration。
-- [ ] 验证：打开含 `package.xml` 的工作空间后，RDE 自动识别 `jazzy` 并生成 IntelliSense/构建任务；Python 解释器选 `/usr/bin/python3`。若 C++ IntelliSense 缺头文件：
+- [ ] 验证（图形化 IDE 方式）：打开含 `package.xml` 的工作空间后，RDE 自动识别 `jazzy` 并生成 IntelliSense/构建任务；Python 解释器选 `/usr/bin/python3`。若 C++ IntelliSense 缺头文件：
   ```bash
   colcon build --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
   ```
@@ -612,7 +616,7 @@
 - [ ] `echo $ROS_DISTRO` 输出 `jazzy`，talker / listener 互通
 - [ ] `gz sim --version` 为 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口（黑屏问题已按排查记录处理）
 - [ ] Nav2 全栈已尝试或已记录“资源不足，转台式机验证”；MoveIt Panda demo 已尝试
-- [ ] Windows 侧 CodeBuddy IDE 能远程连接 WSL 打开 `~/ros2_learning`（或 WSL 内 `codebuddy` CLI 可启动），扩展装在 WSL 内
+- [ ] WSL 内 `codebuddy --version` 正常、`cd ~/ros2_learning && codebuddy` 能启动（方式 A）；或 Windows 侧 CodeBuddy IDE 能远程连接 WSL 打开 `~/ros2_learning`（方式 B）；图形化方式已安装必装扩展并显示在 WSL 侧，纯 CLI 方式可跳过扩展
 - [ ] Git SSH 可用；两个仓库已 clone 到 WSL 的 `~` 下
 - [ ] 不在 `/mnt/c` 下创建/运行 ROS 工作空间
 
