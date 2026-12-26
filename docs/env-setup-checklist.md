@@ -11,7 +11,7 @@
 | Win10 台式机 | Windows 10 + Ubuntu 24.04 双系统 | 主力：W1–W10 全部任务、Gazebo/Nav2、W8 真机硬件 | ROS 2 Jazzy、Gazebo Harmonic、Nav2、SLAM Toolbox、MoveIt 2、VS Code、Git | 需要分区（100–150GB）和重启切换；AMD 显卡不支持 Isaac Sim |
 | Win10 笔记本 | Windows 10 + WSL2（Ubuntu 24.04） | 备选：文档写作、W1–W2 通信练习、W6 MoveIt 轻量 demo | 与台式机同一套 ROS 2 包（至少 `ros-jazzy-desktop` + `ros-gz` + Nav2 + MoveIt） | USB 需 `usbipd-win` 透传；性能与内存受限；Win10 不支持 WSL 镜像网络 |
 
-两台机器共用同一份 GitHub 代码：`ros2-learning`（学习代码）和 `<GITHUB_USER>.github.io`（博客）。**每台机器各自 clone，一份工作树只在 Windows 或 Linux 其中一端使用**，通过 `git push/pull` 同步，不要把同一个目录同时挂给 Windows 和 WSL/双系统编辑。
+两台机器共用同一份 GitHub 代码：`ros2-learning`（学习代码）和博客仓库 `<账号>.github.io`。**每台机器各自 clone，一份工作树只在 Windows 或 Linux 其中一端使用**，通过 `git push/pull` 同步，不要把同一个目录同时挂给 Windows 和 WSL/双系统编辑。
 
 预计耗时（视网速）：台式机双系统 2–4 小时；笔记本 WSL2 1–2 小时；每台机器装 ROS 与验证 1–2 小时。建议在 2026-12-28（Day 1）之前完成，不要在环境上反复追求完美。
 
