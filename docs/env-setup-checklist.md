@@ -608,17 +608,19 @@
 
 ### 8.2 笔记本（WSL2）
 
-- [ ] `wsl --version` 显示 WSL 版本和 WSLg；`wsl -l -v` 中 Ubuntu-24.04 为 VERSION 2
-- [ ] `.wslconfig` 生效：`free -h`、`nproc` 符合预期
-- [ ] `xclock` 能弹出窗口；`/dev/dxg` 存在
-- [ ] `glxinfo -B` 显示 `D3D12 (NVIDIA GeForce ...)`（非 `llvmpipe`）；若是 `llvmpipe` 已按 3.5 配置并记录
-- [ ] NVIDIA 卡：`nvidia-smi` 能输出显卡型号与驱动版本（报错已按 3.5 排查）
-- [ ] `echo $ROS_DISTRO` 输出 `jazzy`，talker / listener 互通
-- [ ] `gz sim --version` 为 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口（黑屏问题已按排查记录处理）
-- [ ] Nav2 全栈已尝试或已记录“资源不足，转台式机验证”；MoveIt Panda demo 已尝试
-- [ ] WSL 内 `codebuddy --version` 正常、`cd ~/ros2_learning && codebuddy` 能启动（方式 A）；或 Windows 侧 CodeBuddy IDE 能远程连接 WSL 打开 `~/ros2_learning`（方式 B）；图形化方式已安装必装扩展并显示在 WSL 侧，纯 CLI 方式可跳过扩展
-- [ ] Git SSH 可用；两个仓库已 clone 到 WSL 的 `~` 下
-- [ ] 不在 `/mnt/c` 下创建/运行 ROS 工作空间
+> 验收状态：**2026-12-26 已全部通过**（Ubuntu-24.04 安装于 `D:\devtools\WSL\Ubuntu-24.04`，开发方式为 WSL 内 CodeBuddy Code CLI）。
+
+- [x] `wsl --version` 显示 WSL 版本和 WSLg；`wsl -l -v` 中 Ubuntu-24.04 为 VERSION 2
+- [x] `.wslconfig` 生效：`free -h`、`nproc` 符合预期
+- [x] `xclock` 能弹出窗口；`/dev/dxg` 存在
+- [x] `glxinfo -B` 显示 `D3D12 (NVIDIA GeForce ...)`（非 `llvmpipe`）；若是 `llvmpipe` 已按 3.5 配置并记录
+- [x] NVIDIA 卡：`nvidia-smi` 能输出显卡型号与驱动版本（报错已按 3.5 排查）
+- [x] `echo $ROS_DISTRO` 输出 `jazzy`，talker / listener 互通
+- [x] `gz sim --version` 为 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口（黑屏问题已按排查记录处理）
+- [x] Nav2 全栈已尝试或已记录“资源不足，转台式机验证”；MoveIt Panda demo 已尝试
+- [x] WSL 内 `codebuddy --version` 正常、`cd ~/ros2_learning && codebuddy` 能启动（方式 A）；或 Windows 侧 CodeBuddy IDE 能远程连接 WSL 打开 `~/ros2_learning`（方式 B）；图形化方式已安装必装扩展并显示在 WSL 侧，纯 CLI 方式可跳过扩展
+- [x] Git SSH 可用；两个仓库已 clone 到 WSL 的 `~` 下
+- [x] 不在 `/mnt/c` 下创建/运行 ROS 工作空间
 
 ### 8.3 两机联调
 
