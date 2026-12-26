@@ -37,9 +37,10 @@ Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配�
 
 ### 2.2 显卡现实：先排除跑不了的东西
 
-- **AMD 显卡**：Linux 下 `amdgpu` 开源驱动可用，Gazebo Harmonic、RViz2、MuJoCo 都能跑。
-- **Isaac Sim / Isaac Lab 跑不了**：官方要求 NVIDIA RTX 显卡（带 RT Core，最低档也在 RTX 3070/4080 级别），AMD 显卡及入门级 NVIDIA 显卡不在支持范围。**不要把时间花在装 Isaac Sim 上**，第 9–10 周的具身项目用 Gazebo/MuJoCo + LeRobot 即可。
-- **需要 GPU 训练时**：本地可试 ROCm（Datawhale 有 AMD 实测专区）；更稳妥的是按量付费云 GPU，只跑训练、不在云上搭环境。
+- **台式机 AMD 显卡**：Linux 下 `amdgpu` 开源驱动可用，Gazebo Harmonic、RViz2、MuJoCo 都能跑。
+- **笔记本 NVIDIA 显卡（GTX 16 系等无 RT Core 型号）**：WSL2 下走 D3D12 透传可用，`glxinfo -B` 显示 `D3D12 (NVIDIA GeForce ...)`，`nvidia-smi` 应能列出显卡；同样能跑 Gazebo Harmonic、RViz2、MuJoCo，但显存有限，少开相机/深度相机等渲染传感器。
+- **Isaac Sim / Isaac Lab 跑不了**：官方要求 NVIDIA RTX 显卡（带 RT Core，最低档也在 RTX 3070/4080 级别），AMD 显卡及无 RT Core 的 NVIDIA 显卡不在支持范围。**不要把时间花在装 Isaac Sim 上**，第 9–10 周的具身项目用 Gazebo/MuJoCo + LeRobot 即可。
+- **需要 GPU 训练时**：NVIDIA 卡可装 CUDA Toolkit 用 PyTorch CUDA，AMD 卡可试 ROCm（Datawhale 有 AMD 实测专区）；显存不足时更稳妥的是按量付费云 GPU，只跑训练、不在云上搭环境。
 
 ### 2.3 双系统还是 WSL2
 
@@ -52,7 +53,7 @@ Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配�
 3. 安装时选“与 Windows 共存”，注意不要覆盖 Windows 引导分区。
 4. 装完验证：`glxinfo -B | grep "OpenGL renderer"` 应显示 AMD 显卡型号；`gz sim --version` 应输出 8.x。
 
-**备选 WSL2**：`wsl --install -d Ubuntu-24.04`。前提是 Windows 10 21H2 以上且 `wsl --version` 能看到 WSLg。WSL2 的 GPU 透传依赖 Windows 侧驱动，不要在 WSL 里再装 Linux 显卡驱动。验证 `glxinfo -B`：如果显示 `llvmpipe`，说明在走 CPU 软件渲染，可尝试 `export MESA_LOADER_DRIVER_OVERRIDE=d3d12`；Gazebo 窗口黑屏时优先排查图形栈，而不是重装 ROS。另外，若需在 WSL 内运行 micro-ROS Agent 或连接 USB 设备，WSL2 需通过 `usbipd-win` 绑定串口，步骤多于双系统，这也是首选双系统的原因之一。
+**备选 WSL2**：`wsl --install -d Ubuntu-24.04`。前提是 Windows 10 21H2 以上且 `wsl --version` 能看到 WSLg。WSL2 的 GPU 透传依赖 Windows 侧驱动，不要在 WSL 里再装 Linux 显卡驱动。验证 `glxinfo -B`：NVIDIA 卡应显示 `D3D12 (NVIDIA GeForce ...)`，并额外跑 `nvidia-smi` 确认驱动透传；AMD 卡应显示 `D3D12 (AMD Radeon ...)`。如果显示 `llvmpipe`，说明在走 CPU 软件渲染，可尝试 `export GALLIUM_DRIVER=d3d12` 或 `export MESA_LOADER_DRIVER_OVERRIDE=d3d12`；Gazebo 窗口黑屏时优先排查图形栈，而不是重装 ROS。另外，若需在 WSL 内运行 micro-ROS Agent 或连接 USB 设备，WSL2 需通过 `usbipd-win` 绑定串口，步骤多于双系统，这也是首选双系统的原因之一。
 
 ### 2.4 安装清单（Jazzy）
 

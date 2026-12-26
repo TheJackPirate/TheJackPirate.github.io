@@ -29,10 +29,10 @@ ros2 run demo_nodes_py listener        # 看到 "I heard [Hello World]" 即通�
 
 echo $ROS_DISTRO                       # 应输出 jazzy
 gz sim --version                       # 若已装 ros-jazzy-ros-gz，应显示 8.x
-glxinfo -B | grep "OpenGL renderer"    # 需先 sudo apt install mesa-utils；应显示 AMD 显卡型号而非 llvmpipe
+glxinfo -B | grep "OpenGL renderer"    # 需先 sudo apt install mesa-utils；台式机显示 AMD 型号，笔记本 WSL 显示 D3D12 (NVIDIA GeForce ...)，均非 llvmpipe
 ```
 
-- 若用 WSL2：先 `wsl --version` 确认有 WSLg；`xclock` 能弹窗说明图形通道正常，再装 ROS 2。
+- 若用 WSL2：先 `wsl --version` 确认有 WSLg；`xclock` 能弹窗说明图形通道正常；NVIDIA 卡再跑 `nvidia-smi` 确认驱动透传，再装 ROS 2。
 - 建工作空间与 Git 仓库（本地目录与 GitHub 仓库同名即可）：
 
 ```bash
@@ -51,7 +51,7 @@ git remote add origin git@github.com:<账号名>/ros2-learning.git
 **傍晚（1h）：社区潜水**
 
 - 加入 r/robotics（看 Wiki 的 rules、get started、FAQ 三页）与 ROS Discourse（discourse.ros.org，看几个 Jazzy 安装/环境帖）。
-- 关于 IsaacLab：官方 README **没有**独立的 IsaacLab Discord，只提供 GitHub Discussions（`isaac-sim/IsaacLab/discussions`）和 NVIDIA Omniverse Discord（`discord.com/invite/nvidiaomniverse`）。AMD 显卡跑不了 Isaac Sim，这两个社区只记入口，不投入时间。
+- 关于 IsaacLab：官方 README **没有**独立的 IsaacLab Discord，只提供 GitHub Discussions（`isaac-sim/IsaacLab/discussions`）和 NVIDIA Omniverse Discord（`discord.com/invite/nvidiaomniverse`）。现有显卡（AMD 或无 RT Core 的 NVIDIA 显卡）跑不了 Isaac Sim，这两个社区只记入口，不投入时间。
 - 如果更想关注与硬件无关的中文社区，可加 Datawhale 的具身智能教程仓库（`github.com/datawhalechina/dive-into-embodied-ai`）Star 或 Issues，看别人怎么踩坑。
 
 **交付**：环境验证截图、开篇帖链接、工作空间 commit。
@@ -204,7 +204,7 @@ def main(args=None):
 | `ros-navigation/navigation2` | `nav2_bringup` 参数文件、行为树 XML 位置 | W4–W5 |
 | `moveit/moveit2` | 安装方式、`moveit_py` 示例入口 | W6–W7 |
 | `huggingface/lerobot` | SO-101 支持、`--robot.type=so101`、数据采集 CLI | W8–W9 |
-| `isaac-sim/IsaacLab`（只读） | 需要 RTX 显卡、Isaac Sim 版本对应表；AMD 卡跑不了，作为认知储备 | 不实操 |
+| `isaac-sim/IsaacLab`（只读） | 需要 RTX 显卡、Isaac Sim 版本对应表；现有显卡跑不了，作为认知储备 | 不实操 |
 
 - 每个仓库记 3 项：语言（Python/C++）、ROS 2 版本要求、依赖的中间件或仿真器。
 - 额外备选：`blackcoffeerobotics/bcr_arm`（W7 机械臂仿真改造底座）、`micro-ROS/micro_ros_espidf_component`（W8）。
@@ -335,13 +335,13 @@ gz sim --versions           # 确认 gz-sim 8.x（Harmonic）
 ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial"   # 确认关键包存在
 ```
 
-- 若 Gazebo 黑屏/闪退：先 `glxinfo -B` 确认没有落到 `llvmpipe`；WSL2 下检查 Windows 显卡驱动与 `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；双系统下更新 `mesa` 与内核。**不要在这个阶段折腾 Isaac Sim**（AMD 显卡不支持）。
+- 若 Gazebo 黑屏/闪退：先 `glxinfo -B` 确认没有落到 `llvmpipe`；WSL2 下 NVIDIA 卡先看 `nvidia-smi`，再检查 Windows 显卡驱动与 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；双系统下更新 `mesa` 与内核。**不要在这个阶段折腾 Isaac Sim**（AMD 显卡与无 RT Core 的 NVIDIA 显卡均不支持）。
 - 把第二周要用的包一次装好：`sudo apt install ros-jazzy-urdf-tutorial ros-jazzy-tf2-tools ros-jazzy-tf2-ros graphviz -y`。
 
 ## 三、第一周“不要做”清单
 
 - **不要通读招股书**：用关键词定位“毛利率”“募投项目”“大脑”“小脑”，1.5 小时足够；PDF 数百页，通读会吃掉两天。
-- **不要按 star 数逐个打开 GitHub 仓库**：只看 README 前两屏和依赖文件，判断“第几周能用上”即可；第一周不 clone 任何具身大仓库（IsaacLab 尤其不要 clone，AMD 卡跑不了）。
+- **不要按 star 数逐个打开 GitHub 仓库**：只看 README 前两屏和依赖文件，判断“第几周能用上”即可；第一周不 clone 任何具身大仓库（IsaacLab 尤其不要 clone，现有显卡跑不了）。
 - **不要精读综述正文**：1 篇的摘要、引言、结论足够，其余留到第 9–10 周按需查。
 - **不要在 r/robotics 发自我介绍或“新手怎么学”帖**：r/robotics 规则 4 明确把 beginner/recommendation/career 问题导向 r/AskRobotics，低 effort 帖子会被删；原帖提到的 “Weekly help thread” 也已被 r/AskRobotics 取代。想互动就在 r/AskRobotics 回答一个具体技术问题。
 - **不要给 IsaacLab 的“Discord”找入口**：官方 README 没有独立 Discord，只有 GitHub Discussions 与 NVIDIA Omniverse Discord；且当前显卡跑不了 Isaac Sim，别在这上面花时间。

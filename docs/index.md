@@ -16,4 +16,4 @@ title: ROS 2 学习路线与第一周计划
 
 ## 环境基线
 
-Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic；双系统优先，WSL2 备选；Isaac Sim 不支持 AMD 显卡，本路线不涉及。
+Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic；双系统优先，WSL2 备选；Isaac Sim 需要 RTX 显卡，现有显卡（AMD / GTX 16 系）不支持，本路线不涉及。

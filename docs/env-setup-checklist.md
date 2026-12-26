@@ -227,20 +227,33 @@
   sudo apt install -y x11-apps mesa-utils libgl1-mesa-dri
   xclock                         # 应弹出窗口，关闭即可
   ```
-- [ ] 检查 GPU：
+- [ ] 检查 GPU（WSLg 走 D3D12 转译，**NVIDIA 和 AMD 卡最终都显示 D3D12**）：
   ```bash
   ls -l /dev/dxg                 # 应存在
   glxinfo -B | grep -E "OpenGL renderer|OpenGL version"
   ```
-  期望显示真实 GPU（常见为 `D3D12 (AMD Radeon ...)`），**不是 `llvmpipe`**。
-- [ ] 若显示 `llvmpipe`：
+  期望显示真实 GPU：NVIDIA 卡为 `D3D12 (NVIDIA GeForce ...)`，AMD 卡为 `D3D12 (AMD Radeon ...)`，**不是 `llvmpipe`**。
+- [ ] **NVIDIA 卡额外确认驱动透传**：
+  ```bash
+  nvidia-smi                     # 应列出 Windows 侧驱动版本与显卡型号
+  ls /usr/lib/wsl/lib | grep -i nvidia
+  ```
+  `nvidia-smi` 报 `command not found` 时，先确认 `/usr/lib/wsl/lib` 下有 `nvidia-smi`，再尝试：
+  ```bash
+  export PATH=/usr/lib/wsl/lib:$PATH
+  export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH
+  nvidia-smi
+  ```
+  仍不行就更新 Windows 侧 NVIDIA 驱动后 `wsl --shutdown` 重进；**不要**在 WSL 内安装 `nvidia-driver-*` 或 CUDA 驱动包（只装 CUDA Toolkit 也不影响透传）。
+- [ ] 若 `glxinfo` 显示 `llvmpipe`：
   ```bash
   GALLIUM_DRIVER=d3d12 glxinfo -B | grep "OpenGL renderer"
   # 若仍不行，再试学习路线里记录的兼容写法：
   MESA_LOADER_DRIVER_OVERRIDE=d3d12 glxinfo -B | grep "OpenGL renderer"
   ```
-  哪种生效就把 `export GALLIUM_DRIVER=d3d12`（或对应变量）追加到 `~/.bashrc`，并 `source ~/.bashrc`。
+  哪种生效就把 `export GALLIUM_DRIVER=d3d12`（或对应变量）追加到 `~/.bashrc`，并 `source ~/.bashrc`。若之前添加过 `kisak-mesa`/`oibaf` 等第三方 Mesa PPA，先移除并降级回 Ubuntu 官方 Mesa，否则 d3d12 后端可能被覆盖。
 - [ ] **不要在 WSL 内安装 Linux 版 AMD/NVIDIA 显卡驱动**。GPU 透传依赖 Windows 侧已安装的最新显卡驱动；更新 Windows 显卡驱动后执行 `wsl --shutdown` 再进。
+- [ ] **笔记本 NVIDIA 显卡的定位**：GTX 16 系等没有 RT Core 的显卡可以跑 Gazebo Harmonic、RViz2、MuJoCo，但**不能跑 Isaac Sim / Isaac Lab**（要求 RTX 显卡）；显存较小的笔记本在 Gazebo 中尽量少开相机/深度相机等渲染传感器。
 
 ## 四、两机通用：Ubuntu 基础配置
 
@@ -328,7 +341,7 @@
   sudo apt install -y mesa-utils libgl1-mesa-dri linux-firmware
   ```
   重启后再测。若未来换 NVIDIA 卡，再用 `ubuntu-drivers autoinstall` 并按 MOK 提示操作。
-- [ ] **笔记本 WSL2**：只安装 Windows 侧显卡驱动，不装 Linux 驱动；验证方法见 3.5。Gazebo 黑屏时先查 `glxinfo -B` 是否落到 `llvmpipe`，不要先重装 ROS。
+- [ ] **笔记本 WSL2**（NVIDIA 或 AMD 卡）：只安装 Windows 侧显卡驱动，不装 Linux 驱动；验证方法见 3.5。NVIDIA 卡先跑 `nvidia-smi` 确认驱动透传，再看 `glxinfo -B` 是否为 `D3D12 (NVIDIA GeForce ...)`；Gazebo 黑屏时先查 `glxinfo -B` 是否落到 `llvmpipe`，不要先重装 ROS。
 
 ## 五、两机通用：安装 ROS 2 Jazzy 与机器人软件栈
 
@@ -411,7 +424,8 @@
   ```bash
   gz sim --version                    # 应显示 Gazebo Sim, version 8.x
   gz sim -v 4                         # 应弹出 Gazebo 空窗口；看到后 Ctrl+C 退出
-  glxinfo -B | grep "OpenGL renderer" # 台式机：AMD 显卡；WSL：D3D12/真实 GPU，非 llvmpipe
+  glxinfo -B | grep "OpenGL renderer" # 台式机：AMD 显卡；WSL：D3D12 (NVIDIA GeForce ...)，非 llvmpipe
+  nvidia-smi                          # 仅笔记本 NVIDIA 卡：确认驱动透传（AMD 卡跳过）
   ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial|moveit_resources_panda"
   ```
 - [ ] Turtlesim（第一周工具）：
@@ -553,7 +567,8 @@
 - [ ] `wsl --version` 显示 WSL 版本和 WSLg；`wsl -l -v` 中 Ubuntu-24.04 为 VERSION 2
 - [ ] `.wslconfig` 生效：`free -h`、`nproc` 符合预期
 - [ ] `xclock` 能弹出窗口；`/dev/dxg` 存在
-- [ ] `glxinfo -B` 显示真实 GPU/D3D12（非 `llvmpipe`）；若是 `llvmpipe` 已按 3.5 配置并记录
+- [ ] `glxinfo -B` 显示 `D3D12 (NVIDIA GeForce ...)`（非 `llvmpipe`）；若是 `llvmpipe` 已按 3.5 配置并记录
+- [ ] NVIDIA 卡：`nvidia-smi` 能输出显卡型号与驱动版本（报错已按 3.5 排查）
 - [ ] `echo $ROS_DISTRO` 输出 `jazzy`，talker / listener 互通
 - [ ] `gz sim --version` 为 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口（黑屏问题已按排查记录处理）
 - [ ] Nav2 全栈已尝试或已记录“资源不足，转台式机验证”；MoveIt Panda demo 已尝试
@@ -585,7 +600,7 @@
 - **先更新 Store WSL**：Ubuntu 24.04 新 tar 格式镜像需要 WSL ≥2.4.10；`wsl --version` 只打印帮助说明是旧 inbox 版，执行 `wsl --update --web-download` 或安装 Store 版。
 - **Ubuntu-24.04 安装命令必须带 `-d`**（Win10 上 `wsl --install` 默认的 Ubuntu 可能不是目标版本）；卡 0% 加 `--web-download`。
 - **内存给太多会拖垮 Windows**：`.wslconfig` 的 `memory` 不要超过物理内存一半以上；改完必须 `wsl --shutdown` 再进。
-- **不装 Linux 显卡驱动**：WSL 的 GPU 通过 `/dev/dxg` 走 Windows 驱动；黑屏/`llvmpipe` 先查 Windows 显卡驱动是否最新、WSL 是否更新，再试 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；不要先重装 ROS。
+- **不装 Linux 显卡驱动**：WSL 的 GPU 通过 `/dev/dxg` 走 Windows 驱动；NVIDIA 卡先用 `nvidia-smi` 确认透传，黑屏/`llvmpipe` 先查 Windows 显卡驱动是否最新、WSL 是否更新，再试 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；不要先重装 ROS，也不要装第三方 Mesa PPA。
 - **Win10 不支持镜像网络**：不要写 `networkingMode=mirrored`；WSL 只作为单机 Linux 使用，不必要和 Windows 侧 ROS 2 节点互通。若同网段出现多设备 DDS 互相发现/串扰，可在 WSL 的 `~/.bashrc` 临时设置 `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`（注意：这样只允许本机节点通信）。
 - **USB 设备默认不可见**：WSL2 无原生 USB 直通，需要 `usbipd-win`；第 8 周的真机/ESP32/串口操作**优先在台式机 Ubuntu 双系统完成**，笔记本 WSL 作为备选。
 - **磁盘只增不减**：WSL2 的 `ext4.vhdx`（本机位于 `D:\devtools\WSL\Ubuntu-24.04`）删除文件后不会自动缩容；当前版本已禁用稀疏 VHD（不要使用 `--set-sparse true --allow-unsafe`）。空间不足时先备份，再用 `wsl --export/--import` 重建。
@@ -630,7 +645,7 @@
 - **Nav2 命令**：用 `tb3_simulation_launch.py` 并传 `headless:=False`；不要单独跑 `bringup_launch.py use_sim_time:=true`（缺地图/机器人模型会卡住）。
 - **MoveIt**：`ros-jazzy-moveit` 不包含 Panda 演示配置，已单独安装 `ros-jazzy-moveit-resources-panda-moveit-config`；WSL 下 Qt/RViz 卡住可尝试 `QT_QPA_PLATFORM=xcb`。
 - **Python 包管理**：PEP 668 下系统 `pip install` 报 `externally-managed-environment` 是正常的；用 venv 或 apt（`python3-xxx`），不要删除 `EXTERNALLY-MANAGED` 或长期用 `--break-system-packages`。
-- **GPU 与训练**：AMD 显卡不支持 Isaac Sim/Isaac Lab，不要在安装上花时间；第 8/9 周需要 GPU 训练时，桌面 Linux 可研究 ROCm 或直接用云 GPU；WSL2 不适合作为 ROCm 训练环境。
+- **GPU 与训练**：AMD 显卡和 NVIDIA GTX 16 系（无 RT Core）都不支持 Isaac Sim/Isaac Lab，不要在安装上花时间；第 8/9 周需要 GPU 训练时，NVIDIA 卡可装 CUDA Toolkit 用 PyTorch CUDA，AMD 桌面 Linux 可研究 ROCm，显存不足就用云 GPU；WSL2 下不做 ROCm 训练。
 - **安全**：GitHub SSH 私钥、API Key、`.env` 不提交到仓库；截图/日志分享前检查是否含密钥、内网地址或个人信息。
 
 ## 十、后续周次按需安装（现在不用做）

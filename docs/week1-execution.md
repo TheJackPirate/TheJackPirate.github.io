@@ -21,7 +21,7 @@
 - [ ] Ubuntu 24.04 双系统或 WSL2 可用（WSL2：`wsl --version` 能看到 WSLg）
 - [ ] `echo $ROS_DISTRO` 输出 `jazzy`
 - [ ] `ros2 run demo_nodes_cpp talker` 与 `demo_nodes_py listener` 互通
-- [ ] `glxinfo -B | grep "OpenGL renderer"` 显示 AMD 显卡型号（非 `llvmpipe`）
+- [ ] `glxinfo -B | grep "OpenGL renderer"` 显示真实 GPU（台式机 AMD 型号 / 笔记本 WSL `D3D12 (NVIDIA GeForce ...)`，非 `llvmpipe`）；NVIDIA 卡 `nvidia-smi` 正常
 - [ ] 已装 `mesa-utils`、`graphviz`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`
 - [ ] 已装 `ros-jazzy-urdf-tutorial`（W2 预习用）
 - [ ] 工作空间 `~/ros2_learning` 已创建并首次 commit
@@ -42,7 +42,7 @@
 | `ros-navigation/navigation2` | https://github.com/ros-navigation/navigation2 | Day 3 | [ ] |
 | `moveit/moveit2` | https://github.com/moveit/moveit2 | Day 3 | [ ] |
 | `huggingface/lerobot` | https://github.com/huggingface/lerobot | Day 3 | [ ] |
-| `isaac-sim/IsaacLab`（只读） | https://github.com/isaac-sim/IsaacLab（AMD 显卡不实操） | Day 3 | [ ] |
+| `isaac-sim/IsaacLab`（只读） | https://github.com/isaac-sim/IsaacLab（现有显卡不实操） | Day 3 | [ ] |
 | 博客 front matter 模板 | 新建 `_posts/` 或 `docs/` 下的 `.md`，开头写 `---` + `title` / `date` | Day 1 | [ ] |
 
 > 招股书关键词：`毛利率`、`募投项目`、`大脑`、`小脑`、`自研`、`智能机器人模型研发`。不要通读。
@@ -286,7 +286,7 @@
   - [ ] `gz sim -v 4` 能弹出 Gazebo 空窗口
   - [ ] `gz sim --versions` 确认 gz-sim 8.x
   - [ ] `ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial"` 有输出
-- [ ] 若 Gazebo 黑屏 / 闪退：先 `glxinfo -B`，排查 `llvmpipe` / Windows 驱动 / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`，记录排查结果
+- [ ] 若 Gazebo 黑屏 / 闪退：先 `glxinfo -B`，排查 `llvmpipe` / Windows 驱动 / `GALLIUM_DRIVER=d3d12`（NVIDIA 卡同时看 `nvidia-smi`），记录排查结果
 - [ ] 确认 W2 依赖已装：`ros-jazzy-urdf-tutorial`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`、`graphviz`
 - [ ] 写周复盘（博客草稿或 `notes/week1-review.md`）：
   - [ ] 跑通了什么（Talker/Listener、Topic 控制、Action 客户端、Launch、静态 TF）
