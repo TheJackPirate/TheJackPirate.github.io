@@ -156,6 +156,8 @@
 
 ### 3.3 安装 Ubuntu 24.04 发行版
 
+> 本机实际情况：笔记本的 Ubuntu 24.04 已安装在 **`D:\devtools\WSL\Ubuntu-24.04`**（D 盘 devtools 目录下）。如果 `wsl -l -v` 已能看到 `Ubuntu-24.04` 且 `VERSION` 为 2，可跳过 3.3 直接做 3.4；需要重装或迁移时，下面命令里的路径已按该位置填写。
+
 - [ ] 查看可用发行版并安装（Windows 10 上必须带 `-d`）：
   ```powershell
   wsl --list --online
@@ -165,14 +167,14 @@
 - [ ] **装到 D 盘（如果 C 盘紧张）**：
   - 较新 WSL 支持安装时指定位置（先 `wsl --install --help` 确认有 `--location`）：
     ```powershell
-    wsl --install -d Ubuntu-24.04 --location D:\WSL\Ubuntu-24.04
+    wsl --install -d Ubuntu-24.04 --location D:\devtools\WSL\Ubuntu-24.04
     ```
   - 已装在 C 盘则先停止再迁移（需要 WSL 2.3.11+）：
     ```powershell
     wsl --shutdown
-    wsl --manage Ubuntu-24.04 --move D:\WSL\Ubuntu-24.04
+    wsl --manage Ubuntu-24.04 --move D:\devtools\WSL\Ubuntu-24.04
     ```
-  - 极老版本兜底：`wsl --export Ubuntu-24.04 D:\wsl-backup.tar` → `wsl --unregister Ubuntu-24.04` → `wsl --import Ubuntu-24.04 D:\WSL\Ubuntu-24.04 D:\wsl-backup.tar`；导入后需在 `/etc/wsl.conf` 写 `[user] default=<用户名>`，并重新 `wsl --shutdown` 生效。操作前确认备份文件存在。
+  - 极老版本兜底：`wsl --export Ubuntu-24.04 D:\wsl-backup.tar` → `wsl --unregister Ubuntu-24.04` → `wsl --import Ubuntu-24.04 D:\devtools\WSL\Ubuntu-24.04 D:\wsl-backup.tar`；导入后需在 `/etc/wsl.conf` 写 `[user] default=<用户名>`，并重新 `wsl --shutdown` 生效。操作前确认备份文件存在。
 - [ ] 验证：
   ```powershell
   wsl -l -v
@@ -586,7 +588,7 @@
 - **不装 Linux 显卡驱动**：WSL 的 GPU 通过 `/dev/dxg` 走 Windows 驱动；黑屏/`llvmpipe` 先查 Windows 显卡驱动是否最新、WSL 是否更新，再试 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；不要先重装 ROS。
 - **Win10 不支持镜像网络**：不要写 `networkingMode=mirrored`；WSL 只作为单机 Linux 使用，不必要和 Windows 侧 ROS 2 节点互通。若同网段出现多设备 DDS 互相发现/串扰，可在 WSL 的 `~/.bashrc` 临时设置 `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`（注意：这样只允许本机节点通信）。
 - **USB 设备默认不可见**：WSL2 无原生 USB 直通，需要 `usbipd-win`；第 8 周的真机/ESP32/串口操作**优先在台式机 Ubuntu 双系统完成**，笔记本 WSL 作为备选。
-- **磁盘只增不减**：WSL2 的 `ext4.vhdx` 删除文件后不会自动缩容；当前版本已禁用稀疏 VHD（不要使用 `--set-sparse true --allow-unsafe`）。空间不足时先备份，再用 `wsl --export/--import` 重建，或把发行版迁移到 D 盘。
+- **磁盘只增不减**：WSL2 的 `ext4.vhdx`（本机位于 `D:\devtools\WSL\Ubuntu-24.04`）删除文件后不会自动缩容；当前版本已禁用稀疏 VHD（不要使用 `--set-sparse true --allow-unsafe`）。空间不足时先备份，再用 `wsl --export/--import` 重建。
 - **代码放 Linux 家目录**：`~/` 下性能、权限、换行符都正常；`/mnt/c` 只用于临时读写 Windows 文件，不要建 ROS 工作空间。
 - **时钟漂移**：Windows 睡眠/休眠后 WSL 时间可能不准，影响 Git 提交时间和 ROS 日志；在 Windows 执行 `wsl --shutdown` 后重进即可。
 - **笔记本分工建议**：W1–W2（talker/listener/Turtlesim/Action/Launch/TF）、文档和博客优先用笔记本；W3–W5（Gazebo/Nav2 调参）、W7（MoveIt + Gazebo）、W8（真机）、W9（LLM→Action 项目）用台式机；W6 春节轻量周可用笔记本跑 Panda demo。
@@ -660,5 +662,5 @@
 # Windows 侧
 D:\Workspace\robot\<GITHUB_USER>.github.io\   # 已有博客仓库工作树
 D:\Workspace\robot\ros2-learning\             # 已有学习仓库工作树（只读/同步用，日常开发在 Linux 侧）
-D:\WSL\Ubuntu-24.04\                          # 若已把 WSL 发行版迁移到 D 盘
+D:\devtools\WSL\Ubuntu-24.04\                 # 笔记本 WSL 发行版安装位置（本机实际路径）
 ```
