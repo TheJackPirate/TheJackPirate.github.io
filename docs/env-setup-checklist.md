@@ -245,13 +245,23 @@
   nvidia-smi
   ```
   仍不行就更新 Windows 侧 NVIDIA 驱动后 `wsl --shutdown` 重进；**不要**在 WSL 内安装 `nvidia-driver-*` 或 CUDA 驱动包（只装 CUDA Toolkit 也不影响透传）。
-- [ ] 若 `glxinfo` 显示 `llvmpipe`：
+- [ ] 若 `glxinfo` 显示 `llvmpipe`（**Mesa 24.3+ 在 WSL 中默认会回退软件渲染**，Ubuntu 24.04 的 Mesa 25.x 即如此，必须显式指定后端）：
   ```bash
+  # 1) 先强制 D3D12 后端
   GALLIUM_DRIVER=d3d12 glxinfo -B | grep "OpenGL renderer"
-  # 若仍不行，再试学习路线里记录的兼容写法：
+  # 2) 双显卡笔记本若仍显示 llvmpipe 或只显示核显，再指定 NVIDIA 适配器
+  MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA GALLIUM_DRIVER=d3d12 glxinfo -B | grep "OpenGL renderer"
+  # 3) 兼容写法（前两种都无效时再试）
   MESA_LOADER_DRIVER_OVERRIDE=d3d12 glxinfo -B | grep "OpenGL renderer"
   ```
-  哪种生效就把 `export GALLIUM_DRIVER=d3d12`（或对应变量）追加到 `~/.bashrc`，并 `source ~/.bashrc`。若之前添加过 `kisak-mesa`/`oibaf` 等第三方 Mesa PPA，先移除并降级回 Ubuntu 官方 Mesa，否则 d3d12 后端可能被覆盖。
+  哪种生效就把对应变量追加到 `~/.bashrc`（如 `export GALLIUM_DRIVER=d3d12` 与 `export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA`），并 `source ~/.bashrc`。
+- [ ] 若仍不行，检查环境变量与 Mesa 来源：
+  ```bash
+  echo $DISPLAY                      # WSLg 应为 :0；写成 IP 的 VcXsrv 旧配置会绕开 GPU 通道，删掉
+  env | grep -E "LIBGL|GALLIUM|MESA" # 清掉 LIBGL_ALWAYS_SOFTWARE=1 / LIBGL_ALWAYS_INDIRECT=1 等旧变量
+  apt list --installed | grep -i mesa
+  ```
+  若装过 `kisak-mesa`/`oibaf` 等第三方 Mesa PPA，先移除并降级回 Ubuntu 官方 Mesa，否则 d3d12 后端可能被覆盖。以上都正常仍显示 `llvmpipe` 时，先以 `llvmpipe` 跑通第 1–2 周（Turtlesim、URDF、RViz 可用，只是慢），Gazebo/Nav2 的渲染重活留到台式机双系统做。
 - [ ] **不要在 WSL 内安装 Linux 版 AMD/NVIDIA 显卡驱动**。GPU 透传依赖 Windows 侧已安装的最新显卡驱动；更新 Windows 显卡驱动后执行 `wsl --shutdown` 再进。
 - [ ] **笔记本 NVIDIA 显卡的定位**：GTX 16 系等没有 RT Core 的显卡可以跑 Gazebo Harmonic、RViz2、MuJoCo，但**不能跑 Isaac Sim / Isaac Lab**（要求 RTX 显卡）；显存较小的笔记本在 Gazebo 中尽量少开相机/深度相机等渲染传感器。
 
@@ -600,7 +610,7 @@
 - **先更新 Store WSL**：Ubuntu 24.04 新 tar 格式镜像需要 WSL ≥2.4.10；`wsl --version` 只打印帮助说明是旧 inbox 版，执行 `wsl --update --web-download` 或安装 Store 版。
 - **Ubuntu-24.04 安装命令必须带 `-d`**（Win10 上 `wsl --install` 默认的 Ubuntu 可能不是目标版本）；卡 0% 加 `--web-download`。
 - **内存给太多会拖垮 Windows**：`.wslconfig` 的 `memory` 不要超过物理内存一半以上；改完必须 `wsl --shutdown` 再进。
-- **不装 Linux 显卡驱动**：WSL 的 GPU 通过 `/dev/dxg` 走 Windows 驱动；NVIDIA 卡先用 `nvidia-smi` 确认透传，黑屏/`llvmpipe` 先查 Windows 显卡驱动是否最新、WSL 是否更新，再试 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；不要先重装 ROS，也不要装第三方 Mesa PPA。
+- **不装 Linux 显卡驱动**：WSL 的 GPU 通过 `/dev/dxg` 走 Windows 驱动；NVIDIA 卡先用 `nvidia-smi` 确认透传，黑屏/`llvmpipe` 先查 Windows 显卡驱动是否最新、WSL 是否更新，再试 `GALLIUM_DRIVER=d3d12` / `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`（Mesa 24.3+ 默认回退 llvmpipe，需显式指定）；不要先重装 ROS，也不要装第三方 Mesa PPA。
 - **Win10 不支持镜像网络**：不要写 `networkingMode=mirrored`；WSL 只作为单机 Linux 使用，不必要和 Windows 侧 ROS 2 节点互通。若同网段出现多设备 DDS 互相发现/串扰，可在 WSL 的 `~/.bashrc` 临时设置 `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`（注意：这样只允许本机节点通信）。
 - **USB 设备默认不可见**：WSL2 无原生 USB 直通，需要 `usbipd-win`；第 8 周的真机/ESP32/串口操作**优先在台式机 Ubuntu 双系统完成**，笔记本 WSL 作为备选。
 - **磁盘只增不减**：WSL2 的 `ext4.vhdx`（本机位于 `D:\devtools\WSL\Ubuntu-24.04`）删除文件后不会自动缩容；当前版本已禁用稀疏 VHD（不要使用 `--set-sparse true --allow-unsafe`）。空间不足时先备份，再用 `wsl --export/--import` 重建。
@@ -640,7 +650,7 @@
 - **环境加载**：每个新终端需要 `source /opt/ros/jazzy/setup.bash`（已写入 `.bashrc`）；工作空间构建后还要 `source ~/ros2_learning/install/setup.bash`。若已把工作空间 source 写进 `.bashrc`，用 6 节带文件判断的写法避免构建前报错。
 - **Ubuntu 24.04 的 `Suites` 坑**：`ros-dev-tools` 报依赖冲突时，先按 5.1 检查 `/etc/apt/sources.list.d/ubuntu.sources` 是否包含 `noble-updates` 和 `noble-backports`。
 - **GitHub 下载失败**：`ros2-apt-source` 版本号变量为空时，手动下载对应 `.deb`；不要让网络问题阻塞安装，国内也可用 FishROS（只用于装 ROS，Gazebo/MoveIt 仍走官方 apt）。
-- **Gazebo 黑屏/闪退**：排查顺序固定为 `glxinfo -B`（是否 `llvmpipe`）→ Windows 显卡驱动/WSL 更新（WSL）或 Mesa/内核（双系统）→ 环境变量（WSL 的 `GALLIUM_DRIVER=d3d12` 或 `MESA_LOADER_DRIVER_OVERRIDE=d3d12`）；不要在图形栈没通时重装 ROS。
+- **Gazebo 黑屏/闪退**：排查顺序固定为 `glxinfo -B`（是否 `llvmpipe`）→ Windows 显卡驱动/WSL 更新（WSL）或 Mesa/内核（双系统）→ 环境变量（WSL 的 `GALLIUM_DRIVER=d3d12`、`MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` 或 `MESA_LOADER_DRIVER_OVERRIDE=d3d12`）；不要在图形栈没通时重装 ROS。
 - **RMW 不要乱设**：默认 Fast DDS 能跑通；`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` 只应在需要时临时设置，且同一组节点全部使用同一种 RMW。
 - **Nav2 命令**：用 `tb3_simulation_launch.py` 并传 `headless:=False`；不要单独跑 `bringup_launch.py use_sim_time:=true`（缺地图/机器人模型会卡住）。
 - **MoveIt**：`ros-jazzy-moveit` 不包含 Panda 演示配置，已单独安装 `ros-jazzy-moveit-resources-panda-moveit-config`；WSL 下 Qt/RViz 卡住可尝试 `QT_QPA_PLATFORM=xcb`。

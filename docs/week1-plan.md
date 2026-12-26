@@ -335,7 +335,7 @@ gz sim --versions           # 确认 gz-sim 8.x（Harmonic）
 ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial"   # 确认关键包存在
 ```
 
-- 若 Gazebo 黑屏/闪退：先 `glxinfo -B` 确认没有落到 `llvmpipe`；WSL2 下 NVIDIA 卡先看 `nvidia-smi`，再检查 Windows 显卡驱动与 `GALLIUM_DRIVER=d3d12` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；双系统下更新 `mesa` 与内核。**不要在这个阶段折腾 Isaac Sim**（AMD 显卡与无 RT Core 的 NVIDIA 显卡均不支持）。
+- 若 Gazebo 黑屏/闪退：先 `glxinfo -B` 确认没有落到 `llvmpipe`；WSL2 下 NVIDIA 卡先看 `nvidia-smi`，再检查 Windows 显卡驱动与 `GALLIUM_DRIVER=d3d12` / `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；双系统下更新 `mesa` 与内核。**不要在这个阶段折腾 Isaac Sim**（AMD 显卡与无 RT Core 的 NVIDIA 显卡均不支持）。
 - 把第二周要用的包一次装好：`sudo apt install ros-jazzy-urdf-tutorial ros-jazzy-tf2-tools ros-jazzy-tf2-ros graphviz -y`。
 
 ## 三、第一周“不要做”清单
