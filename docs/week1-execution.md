@@ -16,6 +16,8 @@
 
 ### 0.2 环境检查
 
+逐项安装、验证与排错见 [双系统与 WSL2 开发环境安装清单](env-setup-checklist.md)。
+
 - [ ] Ubuntu 24.04 双系统或 WSL2 可用（WSL2：`wsl --version` 能看到 WSLg）
 - [ ] `echo $ROS_DISTRO` 输出 `jazzy`
 - [ ] `ros2 run demo_nodes_cpp talker` 与 `demo_nodes_py listener` 互通
