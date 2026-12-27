@@ -34,9 +34,10 @@
 
 - [ ] 确认 Windows 版本：`Win + R` 输入 `winver`，建议 **Windows 10 22H2（19045）**，至少 21H2（19044）。Windows 10 已于 2025-10-14 结束支持，继续使用请确认已注册 ESU（消费者计划覆盖至 2027-10-12）或至少装完最新更新。
 - [ ] 确认硬件：x86_64；**内存建议 ≥16GB**（8GB 能装，但 Gazebo + RViz + Nav2 会紧张）；**SSD 空闲 ≥150GB**（给 Ubuntu 100–150GB）；AMD 显卡可用（Linux 内核 `amdgpu` + Mesa），不装 Isaac Sim。
-- [ ] 确认启动与分区：`msinfo32` 中“BIOS 模式”为 **UEFI**、“安全启动状态”按需；`diskmgmt.msc` 中磁盘分区样式为 **GPT**。如果是 Legacy/MBR，先停下来评估，不要直接照 UEFI 步骤操作。
+- [ ] 确认启动与分区：`msinfo32` 中“BIOS 模式”为 **UEFI**、“安全启动状态”按需；`diskmgmt.msc` 中磁盘分区样式为 **GPT**。如果是 Legacy/MBR，先停下来评估，不要直接照 UEFI 步骤操作（Legacy/MBR 转换步骤见 1.1.1）。
 - [ ] 确认 BitLocker：管理员 PowerShell 执行 `manage-bde -status`。若已加密，先备份恢复密钥，并在“设置/控制面板 → BitLocker”中**暂停保护**（或关闭并等待解密完成），装完 Ubuntu 后再恢复。
 - [ ] 关闭快速启动：控制面板 → 电源选项 → 选择电源按钮的功能 → 取消“启用快速启动”；再用管理员 PowerShell 执行 `powercfg /h off` 关闭休眠（避免 NTFS 休眠残留导致挂载异常，同时释放休眠文件占用的空间）。
+  - 若控制面板里**没有“启用快速启动”复选框**：先管理员执行 `powercfg /a`，显示休眠“不可用”说明休眠已关闭、快速启动本来就不生效，可直接跳过；若休眠仍可用，点“选择电源按钮的功能”页顶部的**“更改当前不可用的设置”**，再取消勾选并保存；仍没有就直接执行 `powercfg /h off`。
 - [ ] 备份重要数据到移动硬盘或云盘；确认两个 GitHub 仓库已推送（当前本地与远端一致）。
 - [ ] 下载 ISO：访问 <https://releases.ubuntu.com/24.04/>，下载 `ubuntu-24.04.5.1-desktop-amd64.iso`（或当时最新的 24.04.x desktop amd64）。**不要下载 24.10/26.04**，ROS 2 Jazzy 只对应 Ubuntu 24.04。
 - [ ] 校验 ISO（PowerShell）：
@@ -46,6 +47,26 @@
   与同目录 `SHA256SUMS` 中对应值比对，一致再使用。
 - [ ] 准备 8GB 以上 U 盘（会被清空），用 Rufus 或 balenaEtcher 写入 ISO。Rufus 选择“GPT + UEFI（非 CSM）”，默认 ISO 模式即可。
 - [ ] 记下主板启动菜单键（常见 F12、F11、F8、Esc）和进入 BIOS 的键（Del、F2）。
+
+#### 1.1.1 Legacy/MBR → UEFI/GPT 转换步骤（通用）
+
+> 适用：`msinfo32` 显示“BIOS 模式”为**传统**且系统盘为 MBR 的机器（固件需支持 UEFI，约 2012 年后的主板通常都支持）。操作前确认系统盘是**磁盘 N**（下面以 N 代替实际编号，如 `Get-Disk` 中 `IsBoot`/`IsSystem` 为 `True` 的那块盘）。**转换前不要修改 BIOS 启动模式**（Legacy 下切 UEFI 会导致现有 Windows 无法启动）。
+
+- [ ] 备份重要数据；管理员 PowerShell 执行 `manage-bde -status`，若 BitLocker 已加密先暂停保护并保存恢复密钥。
+- [ ] 确认启动方式与系统盘（管理员 PowerShell / cmd）：
+  ```cmd
+  bcdedit /enum {current}
+  ```
+  `path` 为 `\Windows\system32\winload.exe` 表示 Legacy 启动（`winload.efi` 则为 UEFI）；`{current}` 是 BCD 中指向当前系统启动项的别名。
+  ```powershell
+  Get-Disk | Format-Table Number,FriendlyName,PartitionStyle,IsBoot,IsSystem -AutoSize
+  ```
+  记下系统盘的磁盘编号 N，且 `PartitionStyle` 应为 `MBR`。
+- [ ] 只读验证（管理员 cmd）：`mbr2gpt /validate /disk:N /allowFullOS`，输出验证成功才继续；失败常见原因是主分区超过 3 个或存在扩展分区，按报错处理后重新验证。
+- [ ] 转换系统盘（保留数据）：管理员 cmd 执行 `mbr2gpt /convert /disk:N /allowFullOS`，等待成功提示。
+- [ ] 重启按 `Del`（或 `F2`）进 BIOS，`F7` 进入 Advanced Mode：在 `Settings → Advanced → Windows OS Configuration`（MSI/AMI 常见）或 `Boot → CSM`（华硕 `Launch CSM`、技嘉 `CSM Support`）关闭 CSM / 将 `BIOS UEFI/CSM Mode` 改为 `UEFI`；`Security → Secure Boot` 按需设为 `Windows UEFI mode` 或保持默认，装 Ubuntu 不要求关闭。按 `F10` 保存并重启。
+- [ ] 进 Windows 验证：`msinfo32` 的“BIOS 模式”显示 **UEFI**，磁盘管理（`diskmgmt.msc`）中系统盘分区样式为 **GUID 分区表(GPT)**。两项都通过后，回到 1.1 继续制作 U 盘（Rufus 选“GPT + UEFI（非 CSM）”）。
+- [ ] 若 `bcdedit` 显示已是 UEFI/`winload.efi`，或 `mbr2gpt /validate` 不通过：记录实际输出，不要直接改 BIOS 启动模式；无法转换时改用 1.2 的笔记本 WSL2 路线或另行评估。
 
 ### 1.2 Win10 笔记本（WSL2）
 
@@ -69,14 +90,15 @@
 ### 2.1 Windows 侧压缩分区
 
 - [ ] `Win + X` → 磁盘管理 → 右键 C:（或空间足够的系统盘）→ **压缩卷** → 输入压缩量 **102400–153600 MB（100–150GB）** → 压缩。
-- [ ] 压缩完成后保留这块“未分配”空间，**不要在 Windows 里新建分区或格式化**。
+- [ ] 也可以压缩 D: 等其他数据盘，前提是它和系统盘在**同一块物理磁盘**上（磁盘管理里同一行“磁盘 N”）：效果与压缩 C: 相同，D: 原有数据和盘符不变；若 D: 在另一块盘上也能装，但引导器仍应装到系统盘所在磁盘，双盘引导风险略高，不是首选。
+- [ ] 压缩完成后保留这块“未分配”空间，**不要在 Windows 里新建分区或格式化**；安装时手动分区只能选中这块“未分配”空间，不要选错到 C: 或 D: 原有分区。
 - [ ] 若“压缩卷”不可用或可压缩量很小：先关闭休眠/虚拟内存/系统保护，确认 BitLocker 已暂停；仍不可用再考虑第三方分区工具。
 - [ ] 记录分区布局：EFI 系统分区、MSR、Windows 分区、恢复分区。**安装时绝对不能格式化或删除 EFI 系统分区和 Windows 分区。**
 - [ ] 若 Ubuntu 安装程序看不到硬盘（常见于 Intel RST/RAID 模式），先检查 BIOS 的 SATA 模式。需要从 RST/RAID 改为 AHCI 时，务必先备份并按主板/Windows 方法处理（常见顺序：`bcdedit /set {current} safeboot minimal` → 重启进 BIOS 改 AHCI → 进安全模式 → `bcdedit /deletevalue {current} safeboot` → 正常重启），不熟悉就跳过并先查资料。
 
 ### 2.2 BIOS 与启动 U 盘
 
-- [ ] 插入制作好的 U 盘，重启按启动菜单键，选择 **UEFI: 你的 U 盘**。
+- [ ] 插入制作好的 U 盘（建议插机箱后置 USB 口），**关机后再开机**（用“重启”会跳过 BIOS 自检），开机瞬间连按启动菜单键（MSI 为 `F11`，华硕 `F8`，技嘉 `F12`，联想 `F12`/`F8`，惠普 `F9`，戴尔 `F12`），在 “Please select boot device” 中选择带 **`UEFI:` 前缀**的 U 盘条目（如 `UEFI: SanDisk..., Partition 1`）；不带 `UEFI:` 的那条是 Legacy 方式，不要选。若只看到不带 `UEFI:` 的条目，说明 CSM 未关或启动模式还不是 UEFI，回 BIOS 确认（见 1.1.1）。
 - [ ] **Secure Boot 可以保持开启**：Ubuntu 有微软签名，AMD `amdgpu` 是内核自带签名驱动。只有 U 盘无法启动或驱动异常时再临时关闭，装完可重新开启。
 - [ ] 进入 “Try or Install Ubuntu”（试用或安装）；先试用能进桌面、能联网再安装。
 
@@ -86,14 +108,37 @@
 - [ ] 联网并勾选可用的更新；第三方驱动/编解码器按需勾选（AMD 显卡不需要额外驱动，可不勾）。
 - [ ] 安装类型：
   - 首选 **“Install Ubuntu alongside Windows Boot Manager”**（与 Windows 共存），拖动分区条给 Ubuntu 100–150GB。
-  - 若没有“共存”选项，选 **“Manual installation / Something else”**：
-    - 选中“未分配”空间 → 新建分区 → 大小用全部或 ≥100GB → 类型 `ext4` → 挂载点 **`/`**。
+  - 若没有“共存”选项（Ubuntu 24.04 新版安装器已取消滑块，或已提前预留未分配空间时常见），选 **“Manual installation / Something else”**，不要改选擦除磁盘：
+    - 选中“未分配”空间（free space）→ 新建分区 → 大小用全部或 ≥100GB → 类型 `ext4` → 挂载点 **`/`**，允许格式化该新分区。
     - 根分区可以只建一个 `/`，不强制单独 `/home`；交换空间用默认 swapfile 即可。
-    - EFI 分区：使用现有 EFI 系统分区，**不要勾选格式化**。
+    - EFI 分区：找到系统盘原有约 100–500MB、FAT32、类型为 **EFI System Partition** 的小分区（不要按大小猜，看清类型），**不要勾选格式化**：
+      - 新版安装器：选中该分区 → Edit → “Use as” 选 `EFI System Partition`，格式化开关保持关闭，挂载点自动对应 `/boot/efi`。
+      - 旧版 Ubiquity（Something else）：选中 → Change → “Use as” 选 `EFI System Partition`，Mount point 选 `/boot/efi`，**不勾** “Format the partition”。
+    - MSR、Windows C:、D: 数据分区、恢复分区一律保持原样，不做任何改动。
     - “Device for boot loader installation”：选择 Windows 所在的同一块磁盘（如 `/dev/nvme0n1` 或 `/dev/sda`），不要选 U 盘。
+    - 若手动安装里看不到“未分配”空间：退出安装回 Windows，用磁盘管理确认压缩卷确实产生了未分配空间且未新建分区。
   - **不要选 “Erase disk and install Ubuntu”**，那会清除 Windows。
 - [ ] 创建用户：用户名用**小写 ASCII**（如 `jk`，避免空格/中文），主机名 `ros-desktop`，设置密码；自动登录按需。
 - [ ] 安装完成后重启，拔出 U 盘。
+
+#### 2.3.1 安装器点 Next 后无提示闪退（Ubuntu 24.04 已知 bug）
+
+> 现象：`ubuntu-desktop-bootstrap`（Flutter 界面）在语言选择或手动分区页随机消失。在试用桌面终端运行安装器可见：
+> ```text
+> [xcb] Most likely this is a multi-threaded client and XInitThreads has not been called
+> ubuntu_bootstrap: ../../src/xcb_io.c:278: poll_for_event: Assertion `!xcb_xlib_threads_sequence_lost' failed.
+> Aborted (core dumped)
+> ```
+> 属 Launchpad bug #2063028，与分区操作无关；崩溃发生在写盘前，磁盘未被改动。
+
+- [ ] 方法 1（首选）：在试用桌面按 `Ctrl+Alt+T` 打开终端，用软件渲染启动安装器：
+  ```bash
+  sudo env BAMF_DESKTOP_FILE_HINT=/var/lib/snapd/desktop/applications/ubuntu-desktop-bootstrap_ubuntu-desktop-bootstrap.desktop LIBGL_ALWAYS_SOFTWARE=1 /snap/bin/ubuntu-desktop-bootstrap
+  ```
+  若报 snap 命令错误改用：`sudo LIBGL_ALWAYS_SOFTWARE=1 snap run ubuntu-desktop-bootstrap`。
+- [ ] 方法 2：重启按启动菜单键重新选 U 盘，在 GRUB 菜单选 **“Try or Install Ubuntu (safe graphics)”**，进试用桌面后再点安装。
+- [ ] 方法 3（需联网）：`sudo snap refresh ubuntu-desktop-bootstrap --channel=candidate` 后重开安装器（候选通道含修复）。
+- [ ] 仍闪退时：确认 U 盘用 Rufus **DD 模式**重写、ISO SHA256 校验一致；可临时关闭 Secure Boot 排除干扰；排查可用 `journalctl -b | grep -iE "bootstrap|installer|segfault" | tail -40` 和 `ls -lah /var/crash`。
 
 ### 2.4 首次启动与双系统验证
 
@@ -116,12 +161,18 @@
   sudo timedatectl set-local-rtc 1 --adjust-system-clock
   timedatectl
   ```
-- [ ] 可选：把 GRUB 等待时间调到 5 秒并更新：
+- [ ] 可选：调整 GRUB 双系统选择菜单的等待时间（默认 5 秒，不操作则倒计时进入 Ubuntu；不改也能在开机时按 `Esc`/`Shift` 调出菜单）。用一条命令修改，不必用 nano：
   ```bash
-  sudo nano /etc/default/grub    # GRUB_TIMEOUT=5
-  sudo update-grub
+  sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=5/' /etc/default/grub && sudo update-grub
   ```
-- [ ] 可选：GNOME 设置 → Power → 关闭自动挂起（长时间仿真/录屏时有用）；Settings → Region & Language 添加中文输入法。
+  验证：`grep '^GRUB_TIMEOUT=' /etc/default/grub` 应输出 `GRUB_TIMEOUT=5`；想调短可把 `5` 改成 `3`。也可用图形编辑器：`sudo gedit /etc/default/grub`（或 `sudo gnome-text-editor`）修改后执行 `sudo update-grub`。**改完必须执行 `sudo update-grub` 重新生成 `/boot/grub/grub.cfg` 才生效。**
+- [ ] 可选：GNOME 设置 → Power → 关闭自动挂起（长时间仿真/录屏时有用）。
+- [ ] 可选：添加中文输入法（Ubuntu 24.04 GNOME 中 Region & Language 与 Input Sources 是分开的，两步都要做）：
+  1. 确认引擎已装：`sudo apt update && sudo apt install -y ibus ibus-libpinyin`。
+  2. **Settings → System → Region & Language**（旧版为 Settings → Region & Language）→ 在 **Language** 中先添加 `Chinese`（中文/简体），否则下一步搜不到中文输入源。
+  3. **Settings → Keyboard → Input Sources** → 点 **+** → 搜索 `Chinese` → 选择 **Chinese (Intelligent Pinyin)** → Add。
+  4. 注销并重新登录（或重启）后生效；用 `Super + Space`（Win 键 + 空格）或点击右上角输入源指示器切换。
+  5. 验证：`ibus version` 有输出；`ibus engine libpinyin` 能切到拼音。搜不到 Chinese 时先确认 `ibus-libpinyin` 已安装并已重新登录。
 - [ ] 如果误操作导致 Windows 暂时进不去：不要重装，先备份 Ubuntu 数据，用 Ubuntu Live U 盘配合 `boot-repair` 或 Windows 安装介质修复引导。
 
 ## 三、笔记本：安装 WSL2 + Ubuntu 24.04
@@ -634,7 +685,7 @@
 - **备份永远优先**：压缩分区、改 BIOS、装系统前先备份；BitLocker 未暂停不要动分区，恢复密钥要留好。
 - **只动未分配空间**：安装器里不要格式化 EFI、MSR、Windows 分区或恢复分区；引导器装到 Windows 所在的同一块盘。
 - **Secure Boot 不是必须关**：Ubuntu 与 `amdgpu` 已签名；只有启动失败或第三方驱动问题时才临时关闭。NVIDIA 第三方驱动会涉及 MOK 注册，按提示操作。
-- **不要照搬 MBR/Legacy 教程**：`msinfo32` 确认 UEFI + GPT 后再按本文操作；Legacy 机器请先评估。
+- **不要照搬 MBR/Legacy 教程**：`msinfo32` 确认 UEFI + GPT 后再按本文操作；Legacy 机器先按 1.1.1 评估/转换。
 - **Windows 更新可能影响启动顺序/快速启动**：大版本更新后如果直接进 Windows，进 BIOS 把 Ubuntu 调回第一启动项，或检查快速启动是否被重新开启。
 - **时间差 8 小时**：按 2.4 的 `timedatectl set-local-rtc 1 --adjust-system-clock` 处理即可，不要手动频繁改时间。
 - **不要在 Ubuntu 里用 `amdgpu-pro`/官网脚本覆盖内核驱动**（除非有明确需求）；AMD 日常使用内核 `amdgpu` + Mesa 足够。
