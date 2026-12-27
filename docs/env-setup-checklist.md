@@ -377,11 +377,16 @@
   ```bash
   ssh-keygen -t ed25519 -C "<GIT_USER_EMAIL>" -f ~/.ssh/id_ed25519
   cat ~/.ssh/id_ed25519.pub
-  # 复制输出 → GitHub → Settings → SSH and GPG keys → New SSH key
-  # Title 建议：desktop-ubuntu / laptop-wsl
+  ```
+  把 `cat` 输出的一整行公钥（以 `ssh-ed25519` 开头、以邮箱结尾，**只复制 `.pub` 公钥，不要复制私钥 `id_ed25519`**）添加到 GitHub：
+  1. 浏览器登录 GitHub → 右上角头像 → **Settings** → 左侧 **SSH and GPG keys** → **New SSH key**。
+  2. **Title** 填机器标识（如 `desktop-ubuntu` / `laptop-wsl`）；**Key type** 保持 `Authentication Key`；**Key** 粘贴整行公钥（不要多出换行或漏掉首尾）。
+  3. 点 **Add SSH key**，按提示输入 GitHub 密码或 2FA 验证码确认。
+  4. 回 Ubuntu 终端验证：
+  ```bash
   ssh -T git@github.com
   ```
-  看到 `Hi <GITHUB_USER>! You've successfully authenticated...` 即通过。
+  首次会询问 `Are you sure you want to continue connecting (yes/no/[fingerprint])?`，输入 `yes` 回车；看到 `Hi <GITHUB_USER>! You've successfully authenticated...` 即通过。Ubuntu 终端里可用鼠标选中输出后 `Ctrl+Shift+C` 复制。
   如果 SSH 22 端口超时，可在 `~/.ssh/config` 写：
   ```sshconfig
   Host github.com
