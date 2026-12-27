@@ -648,19 +648,21 @@
 
 ### 8.1 台式机（Ubuntu 原生）
 
-- [ ] Windows 10 和 Ubuntu 24.04 均能从 GRUB 正常启动
-- [ ] `lsb_release -a` 为 Ubuntu 24.04.x LTS（noble）
-- [ ] `glxinfo -B` 显示 AMD 显卡，不是 `llvmpipe`
-- [ ] `echo $ROS_DISTRO` 输出 `jazzy`
-- [ ] talker / listener 互通
-- [ ] `gz sim --version` 输出 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口
-- [ ] `ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False` 能起来
-- [ ] `ros2 run turtlesim turtlesim_node` 能弹出窗口
-- [ ] MoveIt Panda demo（可选）能打开 RViz
-- [ ] CodeBuddy IDE 打开 `~/ros2_learning`，RDE 识别 `jazzy`，Python/C++ 扩展可用（或 `codebuddy` CLI 可在项目目录启动）
-- [ ] `git config --list` 身份正确，`ssh -T git@github.com` 成功
-- [ ] `~/ros2_learning`、`~/<GITHUB_USER>.github.io` 已 clone，`.gitignore` 已建，`colcon build` 成功
-- [ ] Python venv 能创建（`python3 -m venv`），不直接用系统 pip 装包
+> 验收状态：**2026-12-27 已全部通过**（Ubuntu 24.04 双系统）。
+
+- [x] Windows 10 和 Ubuntu 24.04 均能从 GRUB 正常启动
+- [x] `lsb_release -a` 为 Ubuntu 24.04.x LTS（noble）
+- [x] `glxinfo -B` 显示 AMD 显卡，不是 `llvmpipe`
+- [x] `echo $ROS_DISTRO` 输出 `jazzy`
+- [x] talker / listener 互通
+- [x] `gz sim --version` 输出 8.x；`gz sim -v 4` 能弹出 Gazebo 窗口
+- [x] `ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False` 能起来
+- [x] `ros2 run turtlesim turtlesim_node` 能弹出窗口
+- [x] MoveIt Panda demo（可选）能打开 RViz
+- [x] CodeBuddy IDE 打开 `~/ros2_learning`，RDE 识别 `jazzy`，Python/C++ 扩展可用（或 `codebuddy` CLI 可在项目目录启动）
+- [x] `git config --list` 身份正确，`ssh -T git@github.com` 成功
+- [x] `~/ros2_learning`、`~/<GITHUB_USER>.github.io` 已 clone，`.gitignore` 已建，`colcon build` 成功
+- [x] Python venv 能创建（`python3 -m venv`），不直接用系统 pip 装包
 
 ### 8.2 笔记本（WSL2）
 
