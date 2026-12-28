@@ -1,6 +1,6 @@
 # 第一周行动计划（2026-12-28 至 2027-01-03）
 
-> 定位：**ROS 2 通信基础跑通（5）：补充学习轻量化嵌入（3）：博客/社区账号建立（2）**；每天另安排 30–60 分钟 Python 工程练习（类型标注、`logging`、`pytest`），与当天任务绑定，不单独开周。
+> 定位：**ROS 2 通信基础跑通（5）：补充学习轻量化嵌入（3）：博客/社区账号建立（2）**；每天另安排 30–60 分钟 Python 工程练习（类型标注、`logging`、`pytest`），与当天任务绑定，不单独开周；Day 7 完成 W3 硬件方案 A 的采购规划（见学习路线 2.8 节）。
 > 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Turtlesim（`ros-jazzy-desktop` 自带）；双系统为主，WSL2 可作为备选。
 > 每个交付物可验证：代码 push 到 `ros2-learning` 仓库、博客发布、每个产出有截图或命令输出。
 
@@ -323,6 +323,7 @@ dot -Tpdf frames_*.gv -o frames.pdf # 用 graphviz 转成 PDF 查看
 
 - 清理调试输出、补 README（怎么运行 3 个节点）、`.gitignore` 排除 `build/ install/ log/`，写一条有意义的 commit。
 - 跑一次 `colcon test --packages-select ros2_learning && colcon test-result --verbose`，确认本周新增的 `pytest` 用例与 lint 全部通过（`test_copyright.py` 仍会跳过，属预期）。
+- 把本周遇到的卡点按 `docs/troubleshooting-log.md` 的「现象 → 根因 → 解决 → 验证」格式补 1 条（编号接 T-00x）；先读 [学习路线](learning-roadmap.md) 4.1 节诊断清单，为 W3–W8 的真机排错做准备。
 
 ---
 
@@ -349,6 +350,7 @@ ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial|xacro|joint_state_pub
 - 若 Gazebo 黑屏/闪退：先 `glxinfo -B` 确认没有落到 `llvmpipe`；WSL2 下 NVIDIA 卡先看 `nvidia-smi`，再检查 Windows 显卡驱动与 `GALLIUM_DRIVER=d3d12` / `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` / `MESA_LOADER_DRIVER_OVERRIDE=d3d12`；双系统下更新 `mesa` 与内核。**不要在这个阶段折腾 Isaac Sim**（AMD 显卡与无 RT Core 的 NVIDIA 显卡均不支持）。
 - 把第二周要用的包一次装好：`sudo apt install ros-jazzy-urdf-tutorial ros-jazzy-tf2-tools ros-jazzy-tf2-ros ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui graphviz -y`。
 - 确认 C++ 工具链就绪（W2 要写最小 `rclcpp` 发布者）：`g++ --version`、`cmake --version`、`source /opt/ros/jazzy/setup.bash && ros2 pkg prefix ament_cmake`。
+- 读 [学习路线](learning-roadmap.md) 2.8 节与 4.1 节：按“方案 A 最小真机导航底盘”列采购清单（底盘/电机/编码器/IMU/ESP32 或 STM32/电池/雷达/急停/线材），**W2 结束前下单方案 A**；方案 B（SO-101）等 W6 左右再按方向决定，不在第一周买。采购前先确认房间/桌面空间与预算上限。
 
 ## 三、第一周“不要做”清单
 

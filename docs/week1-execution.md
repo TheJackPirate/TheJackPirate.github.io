@@ -2,7 +2,7 @@
 
 > 用法：每天开始前看“需准备的资料”，完成后勾选任务清单、填写“执行记录”。本文件随仓库提交，周末直接作为复盘素材。
 > 计划详情与代码见 [第一周行动计划](week1-plan.md)；背景见 [学习路线](learning-roadmap.md)。
-> 语言练习：每天 30–60 分钟 Python 工程练习（类型标注、`logging`、`pytest`）已并入对应 Day 的任务，不单独加时；W2 的 C++ 起步只需在 Day 7 确认工具链。
+> 语言练习：每天 30–60 分钟 Python 工程练习（类型标注、`logging`、`pytest`）已并入对应 Day 的任务，不单独加时；W2 的 C++ 起步只需在 Day 7 确认工具链；真机硬件采购按学习路线 2.8 节，Day 7 先列清单、W2 结束前下单方案 A。
 
 ## 〇、开工前准备（Day 0 完成）
 
@@ -274,6 +274,7 @@
 - [ ] 在 r/AskRobotics 或 ROS Discourse 回答 1 个具体技术问题（或记录想回答但答不了的）
 - [ ] 清理调试输出，补 `README.md`（3 个节点怎么运行），确认 `.gitignore` 生效
 - [ ] 跑一次 `colcon test --packages-select ros2_learning && colcon test-result --verbose`，确认新增 `pytest` 用例与 lint 全部通过（`test_copyright.py` 跳过属预期）
+- [ ] 按 `docs/troubleshooting-log.md` 的「现象 → 根因 → 解决 → 验证」格式补 1 条本周卡点（编号接 T-00x），并读学习路线 4.1 节诊断清单
 - [ ] 写一条有意义的 commit 并 push
 
 ### 验收
@@ -309,6 +310,7 @@
 - [ ] 若 Gazebo 黑屏 / 闪退：先 `glxinfo -B`，排查 `llvmpipe` / Windows 驱动 / `GALLIUM_DRIVER=d3d12`（NVIDIA 卡同时看 `nvidia-smi`），记录排查结果
 - [ ] 确认 W2 依赖已装：`ros-jazzy-urdf-tutorial`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`、`ros-jazzy-xacro`、`ros-jazzy-joint-state-publisher-gui`、`graphviz`
 - [ ] 确认 C++ 工具链就绪：`g++ --version`、`cmake --version`、`source /opt/ros/jazzy/setup.bash && ros2 pkg prefix ament_cmake`
+- [ ] 读学习路线 2.8 节与 4.1 节，按“方案 A 最小真机导航底盘”列采购清单（底盘/电机/编码器/IMU/ESP32 或 STM32/电池/雷达/急停/线材），确认房间与预算上限；**W2 结束前下单方案 A**，方案 B（SO-101）等 W6 再决定
 - [ ] 写周复盘（博客草稿或 `notes/week1-review.md`）：
   - [ ] 跑通了什么（Talker/Listener、Topic 控制、Action 客户端、Launch、静态 TF、`pytest` 冒烟测试与 `colcon test`）
   - [ ] 卡住了什么（报错、排查路径、耗时）
@@ -369,3 +371,4 @@
 - 下周只改的一件事：______
 - 下周开始前要准备的资料（URDF 教程、`my_robot_description` 包规划、C++ `rclcpp` 最小发布者示例）：______
 - 本周 Python 类型标注/`logging`/`pytest` 哪些已用顺手、哪些需要 W2 继续补：______
+- 真机方案 A 采购清单是否已列好、是否已下单：______
