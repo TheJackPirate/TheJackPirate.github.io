@@ -3,7 +3,7 @@
 > 适用背景：有多年后端开发经验，目标是转向 ROS 2 / 机器人工程部署方向。
 > 目标：ROS/机器人应用开发（保底），并向具身智能工程部署层过渡（目标）。
 > 时间投入：每天 6–8 小时全职学习；核心 8 周 + 具身衔接 2 周，共 10 周。
-> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic（2026-12 修订版）。
+> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic（2026-12 修订版；2026-12-28 补充 2026 机器人技术方向、基础编程语言与工具链学习）。
 
 ## 一、定位与能力策略
 
@@ -16,24 +16,29 @@
 - 保底：ROS/ROS 2 应用开发、机器人软件工程师（岗位数量相对多）。
 - 目标：具身智能系统集成/部署工程师（竞争者基数小，但对项目证据要求高）。
 
-**三个高价值技术点（竞争力所在）**：
+**四个高价值技术点（竞争力所在）**：
 
 1. **ROS 2 多节点系统编排（Launch + Action + TF2）**：不是会写单个发布者/订阅者，而是能组织多节点协同系统。VLA 模型输出动作指令后，靠 ROS 2 Action 下发给导航栈或机械臂控制器，靠 TF2 处理坐标变换。既有的服务编排经验在这里直接迁移。
 2. **Nav2 导航栈配置与调参（Costmap + 行为树）**：不需要从零写规划算法，但需要能配置 Costmap 膨胀半径、调整行为树、排查“机器人为什么卡在某个点”。这是工程交付层的核心能力。
 3. **micro-ROS 或 LeRobot 的真机/硬件闭环**：纯仿真项目在工程岗筛选中说服力有限。“碰过真实硬件并让它和 ROS 2 通信”是分水岭。
+4. **Python + C++ 工程化基本功**：ROS 2 核心库和 MoveIt/Nav2 生态以 C++ 为主、Python 负责快速原型与学习框架；能看懂 CMake、写测试、用调试工具定位问题，是前三个技术点能落地的底座（学习安排见 2.7 节）。
 
 ## 二、技术栈与硬件基线
 
-### 2.1 为什么用 Jazzy 而不是 Humble
+### 2.1 ROS 2 发行版选择：Jazzy 为基线，Lyrical 为下一站
 
-原计划基于 Ubuntu 22.04 + ROS 2 Humble。按 2026 年 12 月的时间点，这套组合已不合适：
+原计划基于 Ubuntu 22.04 + ROS 2 Humble。按 2026 年 12 月的时间点，Humble 已接近 EOL；Ubuntu 24.04 + Jazzy 仍是维护中的 LTS；2026-05 发布的 Lyrical Luth 是最新 LTS（支持到 2031-05），Tier 1 平台是 Ubuntu 26.04。
 
-| 组合 | 支持截止 | 仿真 | 现状 |
+| 组合 | 支持截止 | 仿真 | 现状与定位 |
 | --- | --- | --- | --- |
-| Ubuntu 22.04 + ROS 2 Humble | 2027-05 | TurtleBot3 走 Gazebo Classic 11（已 EOL）；Fortress 需单独装 `ignition-fortress` | 不推荐作为新学习基线 |
-| Ubuntu 24.04 + ROS 2 Jazzy | 2029-05 | Gazebo Harmonic（`gz sim`，随 `ros-jazzy-ros-gz` 安装） | **推荐** |
+| Ubuntu 22.04 + ROS 2 Humble | 2027-05 | TurtleBot3 走 Gazebo Classic 11（已 EOL）；Fortress 需单独装 `ignition-fortress` | 老项目维护，不推荐新学 |
+| Ubuntu 24.04 + ROS 2 Jazzy | 2029-05 | Gazebo Harmonic（`gz sim` 8.x，随 `ros-jazzy-ros-gz` 安装） | **本计划基线**：环境已装好，LTS 覆盖整个 10 周与求职期 |
+| Ubuntu 26.04 + ROS 2 Lyrical Luth | 2031-05 | Gazebo Jetty | **新装机首选 / W10 后迁移目标**：2026-05 发布的最新 LTS |
+| Ubuntu 24.04 + ROS 2 Kilted | 2026-11 底 | Gazebo Ionic | 非 LTS 且已 EOL，不要选 |
 
-Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配好 TurtleBot3 + Gazebo Harmonic + Nav2；MoveIt 2、`pymoveit2`、`bcr_arm` 均有 Jazzy 版本；教程与二进制包还在维护期。只有需要维护旧项目时才选 Humble。
+本计划继续以 Jazzy + Harmonic 为基线（本机已装好，Jazzy 支持到 2029-05，足够覆盖 10 周学习和求职）。**Lyrical 的 Tier 1 是 Ubuntu 26.04，Ubuntu 24.04 仅 Tier 3，不要在本机 24.04 上直接升 Lyrical**；等 W10 之后或重装环境时，再迁到 Ubuntu 26.04 + Lyrical + Gazebo Jetty（新装机可直接用这套最新 LTS 组合）。
+
+Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配好 TurtleBot3 + Gazebo Harmonic + Nav2；MoveIt 2、`pymoveit2`、`bcr_arm` 均有 Jazzy 版本；教程与二进制包还在维护期。只有需要维护旧项目时才选 Humble。Lyrical 值得关注的变化：`rclcpp` 新增 `EventsCBGExecutor`（比单/多线程执行器少 10%–15% CPU）、`rclpy` 新增支持 `asyncio` 的 `AsyncNode`、`rosbag2` 录制服务化、`resource_retriever_service` 远程加载模型，最小语言要求提升到 C++20 / Python 3.12。本路线命令默认按 Jazzy 写，遇到 Lyrical 差异会单独标注。
 
 ### 2.2 显卡现实：先排除跑不了的东西
 
@@ -61,7 +66,7 @@ Jazzy 的优势很具体：Nav2 官方的 `tb3_simulation_launch.py` 直接配�
 # 1. ROS 2 Jazzy（官方 apt 源）
 sudo apt install software-properties-common curl -y
 sudo add-apt-repository universe
-export ROS_APT_SOURCE_VERSION=$(curl -s https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | grep -F "tag_name" | awk -F\" '{print $4}')
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
 curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
 sudo dpkg -i /tmp/ros2-apt-source.deb
 sudo apt update
@@ -74,17 +79,18 @@ sudo apt install ros-jazzy-ros-gz
 # 3. Nav2 + SLAM Toolbox + TurtleBot3 仿真
 sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox 'ros-jazzy-nav2-minimal-tb*'
 
-# 4. MoveIt 2
-sudo apt install ros-jazzy-moveit
+# 4. MoveIt 2 + Panda 演示配置（ros-jazzy-moveit 元包不包含该 demo 配置）
+sudo apt install ros-jazzy-moveit ros-jazzy-moveit-resources-panda-moveit-config
 
-# 5. 常用工具
-sudo apt install ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-tf2-tools ros-jazzy-tf2-ros ros-jazzy-urdf-tutorial graphviz mesa-utils
+# 5. 常用工具（W2 的 Xacro/joint_state_publisher_gui 也在这一行）
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-tf2-tools ros-jazzy-tf2-ros ros-jazzy-urdf-tutorial ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui graphviz mesa-utils
 
-# 6. 可选：中间件与 Python 机械臂接口
-sudo apt install ros-jazzy-pymoveit2
+# 6. 可选：中间件、Python 机械臂接口与 Gazebo 控制器（W7/W8 需要时再装）
+sudo apt install ros-jazzy-pymoveit2 ros-jazzy-gz-ros2-control
 ```
 
 > 国内网络可用 FishROS 一键脚本装 ROS 2，但注意选 Jazzy；Gazebo 与 MoveIt 仍建议按上面的 apt 命令装，便于排查。
+> 安装后可用 `ros2 pkg list | grep -E "moveit_resources_panda|gz_ros2_control|nav2_simple_commander|xacro|behaviortree_cpp"` 一次性核对关键包是否齐全。
 
 **验证（全部通过才算环境就绪）**：
 
@@ -115,7 +121,102 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 
 统一用 Git：在 GitHub 建 `ros2-learning` 仓库，多台设备 clone 同一份代码。每天学习结束 `git add && git commit && git push`，换机器 `git pull`。`.gitignore` 排除 `build/`、`install/`、`log/`、`*.bag`、地图/训练数据等大文件；地图、bag、模型权重单独用网盘或移动硬盘同步。
 
-## 三、10 周路线总览
+### 2.7 基础编程语言与工程技能（贯穿全程）
+
+后端经验可直接迁移到系统分层、接口设计和排查方法，但 ROS 2 的代码底座是 Python + C++，必须补齐两门语言的机器人写法与工程工具链。**不单独开周**：每天安排 30–60 分钟，与当周任务绑定，每个特性都落到可运行/可编译的小产出上。
+
+**Python（主线，W1–W6、W8–W9）**
+
+- 语言：Python 3.12（Jazzy 对应版本）；类型标注、`dataclass`、异常处理、上下文管理器、推导式、`pathlib`、`logging`；按需学 `asyncio`（Lyrical 起 `rclpy` 有 `AsyncNode`；LeRobot 策略推理支持异步/流水线，具体以当前版本文档为准）。
+- ROS 侧：`rclpy` 节点、发布/订阅、定时器、Service/Action 回调、参数、执行器（executor）、Launch；Python 包 `setup.py`/`package.xml`、`console_scripts`、`data_files`。
+- 工程：venv 与系统 Python 分离；`pytest`/`ament_flake8`/`ament_pep257`（`colcon test`）；`pydantic` 校验 JSON 指令（W9）；日志级别与排查。
+- 交付：W1 的 `circle_driver.py`/`rotate_client.py`/`bringup_turtle.launch.py`，W4 的 `nav2_simple_commander` 脚本，W9 的 `Policy` 适配器与 JSON 校验。
+
+**C++（必学，W2–W7、W10）**
+
+- 基线：Jazzy 最低 C++17，Lyrical 起最低 C++20；本路线按 C++17 写，有余力再补 C++20 特性。
+- 语言：从后端语言迁移到 C++：编译/链接、头文件与实现分离、值/引用/指针、`const`、RAII、智能指针、移动语义、Lambda/`std::function`、命名空间、模板基础、STL 容器与算法。
+- ROS 侧：`rclcpp` 节点、发布/订阅/定时器/参数/回调组、执行器（单线程/多线程）、LifecycleNode、组件节点（composition）；读得懂 `rclcpp_action` 与 `ros2_control` 接口。
+- 构建与质量：`ament_cmake`/`CMakeLists.txt`、`colcon build`、编译选项、`clang-format`/`clang-tidy`（需另装 `clang-format`、`clang-tidy` 包）、`gdb`；`ament_lint` 与测试。
+- 交付：W2 的最小 C++ 发布者；W3 用 `ament_cmake` 新建一个 C++ 包；W7/W10 用 C++ 实现或扩展一个节点/插件（例如自定义 BehaviorTree 节点或导航回调节点），能解释为什么用 C++（性能、部署、可维护性）。
+
+**Shell / Linux / 工具链**
+
+- Bash 与环境变量（`source`、`PATH`、`RMW_IMPLEMENTATION`）、进程/端口/日志排查、SSH 与 Git 分支/rebase/cherry-pick、`rosdep`/`colcon`/`ros2 bag`/`rqt`/RViz/graphviz、Docker（W8 的 micro-ROS Agent）、YAML/XML/URDF/Xacro、Markdown 技术写作。
+- 资源参考：Python 官方教程（<https://docs.python.org/3/tutorial/>）、C++ 参考（<https://en.cppreference.com/>）、ROS 2 官方 Tutorials（C++ 与 Python 两套都跑一遍）、`ament_cmake` 示例。
+
+**每周语言与工程训练安排（与 10 周路线绑定）**
+
+| 周次 | 语言 / 工程重点 | 当周可验收产出 |
+| --- | --- | --- |
+| W1 | Python 3.12 类型标注、logging、pytest；Git 提交与 `colcon test` | 包内测试跑通；提交记录可复现 |
+| W2 | C++17 编译链接/RAII/智能指针；最小 `rclcpp` 发布者 | `cpp_talker` 可执行并与 `ros2 topic echo` 互通 |
+| W3 | `ament_cmake`/CMake、`ament_lint`；YAML/XML | 新建 C++ 包并 `colcon build` 通过 |
+| W4 | `nav2_simple_commander` Python API | 程序化导航脚本（超时/取消） |
+| W5 | 读 `nav2_behavior_tree` 与 BT XML；C++ 插件概念 | 一份行为树执行/恢复流程笔记 |
+| W6 | Python 测试补齐、`moveit_py`/`pymoveit2` 示例阅读 | 1 个 `pytest` 冒烟测试 + MoveIt 笔记 |
+| W7 | `moveit_py`/`pymoveit2`；C++ `ros2_control` 概念 | 抓取脚本 + 控制器职责说明 |
+| W8 | C/C++（ESP-IDF）或 Python venv（LeRobot） | 固件或训练/评估脚本 |
+| W9 | Python `pydantic`、异步调用与接口抽象 | `Policy` 适配器 + 结构化输出校验 |
+| W10 | C++ 节点/插件扩展、`clang-format`、性能与资源检查 | README 中的构建/测试/性能说明 |
+
+> 学习顺序原则：**先用 Python 跑通概念，再用 C++ 重写一个最小节点**；每学一个语言特性都落到一个可 `colcon build`/`colcon test` 的小产出上，不脱离路线单独刷语法。
+
+## 三、2026 年机器人相关技术方向（认知补强）
+
+> 变化很快，本节只做方向判断和与本路线的连接；不新增周次、不增加本机无法完成的实操。当前硬件（AMD 台式机 + 无 RT Core 的 GTX 16 系笔记本）继续以 Gazebo + Jazzy 为主。
+
+### 3.1 ROS 2 发行版与中间件
+
+| 方向 | 2026 现状 | 对本路线的用法 |
+| --- | --- | --- |
+| 最新 LTS | **Lyrical Luth**（2026-05 发布，支持至 2031-05；Tier 1 为 Ubuntu 26.04 + Windows 11；对应 Gazebo Jetty；最低 C++20 / Python 3.12） | W10 后或重装系统时的升级目标；当前 Jazzy（支持到 2029-05）继续学，不中途换 |
+| 非 LTS | Kilted Kaiju 已于 2026-11-30 EOL | 不选、不迁移 |
+| 通信中间件 | 默认仍是 Fast DDS；`rmw_zenoh_cpp` 自 Kilted 起随发行版提供，Lyrical 提供 Zenoh 1.8 RMW；需启动 `rmw_zenohd` 路由器（TCP 7447） | 先理解 DDS；W10 可选用 `RMW_IMPLEMENTATION=rmw_zenoh_cpp` 做一次 talker/listener 对比，绝不混用 RMW |
+| 运行时新特性 | Lyrical：`rclcpp` 的 `EventsCBGExecutor`（较单/多线程执行器省 10%–15% CPU）、`rclpy` 的 `AsyncNode`（支持 `asyncio`）、`rosbag2` 录制服务化、`resource_retriever_service` | 当前 Jazzy 用不到，面试/升级时知道即可；W9 的异步接口设计可参考 |
+
+### 3.2 VLA 模型与具身执行分层
+
+| 模型 / 系列 | 2026 进展要点 | 本路线怎么用 |
+| --- | --- | --- |
+| π0 / π0.5（Physical Intelligence，openpi） | 开放权重（Apache-2.0）；Flow Matching 动作头 + 动作块；π0.7 等前沿版本闭源 | 理解“动作块 + 慢思考/快执行”的最佳样本；微调需要 24GB 级显存，走云 GPU |
+| NVIDIA Isaac GR00T N1.7 | 约 3B；Cosmos-Reason2-2B 主干 + 32 层 DiT；开放权重（NVIDIA Open Model License）；面向人形与 Jetson Thor/Orin；LeRobot 生态已集成 | 认知人形/跨本体路线；本机显卡不达标，只做概念与接口了解 |
+| Gemini Robotics 2 / ER 2 | 闭源三层栈；ER 2 提供高层具身推理 API，On-Device 2 仅受信测试者 | 理解“上层规划模型 + 下层动作策略”分工；不在本地部署 |
+| SmolVLA（Hugging Face / LeRobot） | 约 450M，Apache-2.0；可在 CPU / 小 GPU 推理；微调约 10–16GB 显存 | W8/W9 有余力时的轻量 VLA 首选，可先用公开数据集离线跑通 |
+| OpenVLA / OpenVLA-OFT | 7B 学术基线，离散动作 token；OFT 用并行解码提升吞吐 | 论文/面试对比用；本地不训练 |
+| ACT / Diffusion Policy | 轻量模仿学习策略，显存门槛低（约 2–6GB 起） | W8 的首选：有 SO-101 采 10–20 条 episode，或下载 LeRobot 公开数据集训练/评估 |
+
+**工程分层（比追单个模型更重要）**：
+
+- 常见系统分为：**S2 慢思考**（LLM/VLM 做任务规划，约 1–10Hz）→ **S1 动作策略**（VLA 输出动作块，推理 10–50Hz、异步执行）→ **S0 控制器与安全逻辑**（100–1000Hz 确定性闭环）。
+- **ROS 2 是慢层与快层的边界**：策略节点发布目标位姿/动作块，确定性控制节点负责执行；急停、限位、速度/力限制、超时降级不得交给模型输出。
+- 小模型优先：本地显存先跑 ACT / SmolVLA，π0/π0.5、GR00T 级微调走云 GPU；工程能力体现在数据质量、接口契约、失败处理和可复现，不是“下载了多少权重”。
+
+### 3.3 世界模型与世界动作模型（WAM）
+
+- **WAM（World Action Model）**：用视频/世界模型做 backbone，联合预测未来观测与动作（区别于 VLM 主干 + 动作头的 VLA）；物理先验有助于跨场景泛化，也能利用更杂乱的交互数据。
+- **NVIDIA Cosmos 3**：开放全模态模型家族，Super 64B / Nano 16B / Edge 4B，基于 Mixture-of-Transformers；可后训练成机器人策略（`Cosmos3-Nano-Policy-DROID` / `Cosmos3-Edge-Policy-DROID`），Edge 4B 可在 Jetson Thor 上约 15Hz 输出动作块；同时用于合成数据、策略评估与世界仿真。
+- **Google DeepMind Genie 系列**（Genie 3；Genie 4 仅有限研究预览）：从文本生成可交互环境的世界模型，目前不是现成的 ROS 机器人控制接口；Meta V-JEPA 2 属于潜空间预测路线，NVIDIA DreamDojo 等面向机器人世界模型。
+- **与本路线的关系**：W9 的“LLM → JSON → ROS 2 Action”是工程入口，VLA/WAM 是策略层升级。当前显卡不跑 Cosmos/Isaac；面试能说清“VLA 学语义到动作映射，WAM 多学一个世界如何演化的物理先验”即可。
+
+### 3.4 LeRobot、数据与仿真工具链
+
+- **数据格式**：LeRobotDataset（Parquet 存状态/动作 + MP4 存视频，按时间戳对齐），可直接从 Hugging Face Hub 加载；`lerobot-record` 采集、`lerobot-calibrate` 校准、`lerobot-train` 训练，浏览器 GUI LeLab 可选。
+- **策略库**（版本迭代快，以当前文档为准）：ACT、Diffusion Policy、VQ-BeT、SmolVLA、π0/π0.5、GR00T 等已进入 LeRobot 生态；先用 `--policy.type=act` 跑通，再按显存试 SmolVLA/π0。
+- **硬件**：SO-101 / LeKiwi / Koch 等社区平台；没有硬件时，用公开 LeRobot 数据集 + 仿真基准（如 LIBERO、Meta-World）走一遍训练与评估。
+- **仿真与控制**：Gazebo Harmonic（Jazzy）/ Jetty（Lyrical）；MuJoCo 适合接触密集与强化学习，可选放在 W7 之后；Isaac Sim/Lab 需要 RTX，不在本路线内；Nav2 的 MPPI / Smac / 行为树与 `ros2_control` + MoveIt 2 是工程主线。
+- **环境隔离**：LeRobot 与训练依赖放独立 venv，运行 ROS 节点仍用系统 Python，避免 `rclpy` 导入失败（见环境清单第 6 节）。
+
+### 3.5 对本路线的低成本行动
+
+- W1：`printenv | grep RMW_IMPLEMENTATION` 确认默认 Fast DDS；知道 DDS/Zenoh 可切换，但同一组节点必须使用同一种 RMW。Jazzy 默认未装 `rmw_zenoh_cpp`，要试需先 `sudo apt install ros-jazzy-rmw-zenoh-cpp`。
+- W4：用 `nav2_simple_commander` 程序化发送导航目标，不只手点 RViz。
+- W7：先用 `moveit_py` / `pymoveit2` 跑通抓取，再读 `ros2_control` 的 controller manager 接口。
+- W8：无 SO-101 时用 Hub 公开 LeRobot 数据集 + 小型 ACT 训练/评估；有硬件先采 10–20 条 episode。Hugging Face Hub 上的 `lerobot/svla_so101_pickplace` 可作为现成数据集起点（以当前 Hub 页面为准）。
+- W9：`Policy` 适配器 + mock 策略；模型服务与 ROS 控制节点分离，所有安全约束放在确定性节点。
+- W10：面试能讲清 VLA / WAM、Zenoh / DDS、慢思考 / 快控制分层；可选做一次 Zenoh talker/listener 对比。
+
+## 四、10 周路线总览
 
 按 2026-12-28（周一）开始排期。**2027 年春节是 2 月 6 日（周六）**，正好落在第 6 周，因此第 6 周改为“轻量周”（可远程或轻量设备完成的文档、复盘、博客），MoveIt 实操顺延到第 7 周。若晚一周开始，整体顺延，春节周永远是轻量周。
 
@@ -138,6 +239,7 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 
 - 按 Jazzy 官方 Tutorials 顺序走：Nodes → Topics → Services → Actions → Parameters → Launch。
 - 用 Turtlesim 跑通所有通信组件；**重点手写 Action 客户端**（长任务带反馈和取消），这是后续 VLA 指令下发的核心机制。
+- 语言：Python 类型标注与 `logging`，给节点补一个 `pytest` 冒烟测试并用 `colcon test` 跑通；继续用 Git 做小步提交。
 - TF2 只要求理解静态广播/监听与 `map → odom → base_link` 坐标链，不展开动态 TF。
 - 产出：`circle_driver.py`、`rotate_client.py`、`bringup_turtle.launch.py`、博客开篇帖 + 第一周复盘。
 
@@ -148,6 +250,7 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 - 用 `urdf_tutorial` 跑通 link/joint/visual/collision/inertial；再写 Xacro 参数化版本。
 - 建 `my_robot_description` 包：`robot_state_publisher` + `joint_state_publisher_gui` + `rviz2`。
 - 理解 TF 是 `robot_state_publisher` 根据 URDF 和关节状态自动发布的，不是手写。
+- C++ 起步：用 `ament_cmake` 写一个最小 `rclcpp` 发布者（`cpp_talker`），跑通编译、链接与 `ros2 topic echo` 互通；配合理解 RAII/智能指针/`const`。
 - 产出：可复用的 URDF/Xacro 包；`ros2 run tf2_tools view_frames` 生成的 `.gv` 并用 `dot -Tpdf` 转成 PDF 截图。
 
 ### 第 3 周：Gazebo Harmonic 入门
@@ -157,6 +260,7 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 - `gz sim` 基础：世界 SDF、spawn 模型、`gz topic -l`、`ros_gz_bridge`。
 - 给自己的差速小车加 Gazebo 插件（diff drive、lidar），用 `ros2 topic pub /cmd_vel` 或键盘遥控。
 - 注意：Jazzy 的 Nav2 仍默认使用 `geometry_msgs/Twist`，可通过 `enable_stamped_cmd_vel` 参数切换为 `TwistStamped`；自己写节点前先 `ros2 topic info /cmd_vel -v` 确认消息类型。
+- C++ 包：新建一个 `ament_cmake` 包（如 `my_robot_gazebo_cpp`），写一个订阅 `/scan` 或 `/odom` 的 C++ 节点；读 `CMakeLists.txt` 与 `package.xml` 依赖声明，跑 `ament_lint`。
 - 产出：`my_robot_gazebo` 包 + 启动文件；`ros2 topic hz /scan`、`/odom` 有稳定输出。
 
 ### 第 4 周：SLAM 建图 + Nav2 定位导航
@@ -173,6 +277,7 @@ ros2 launch nav2_bringup tb3_simulation_launch.py map:=$HOME/map.yaml headless:=
 ```
 
 - 不要用 `bringup_launch.py use_sim_time:=true` 单独启动：它需要显式传 `map:=` 或 `slam:=True`，且不会启动 Gazebo 仿真器和机器人模型，容易卡在“机器人不动”。
+- 程序化导航：用 `nav2_simple_commander`（Python）写一个脚本，发送目标点、监听结果并处理超时/取消；理解 Action 客户端与 `NavigateToPose` 的对应关系。
 - 产出：`map.pgm`/`map.yaml`、一次自主导航的录屏、`view_frames` 截图。
 
 ### 第 5 周：Nav2 调参
@@ -181,15 +286,16 @@ ros2 launch nav2_bringup tb3_simulation_launch.py map:=$HOME/map.yaml headless:=
 
 - Costmap：`inflation_radius`、`robot_radius`、`obstacle_layer`、`voxel_layer`。
 - 控制器：DWB / MPPI 参数；规划器：NavFn / Smac Planner。
-- 行为树：找到 `navigate_to_pose_w_replanning_and_recovery.xml`，改一处 recovery 并观察日志。
+- 行为树：找到 `navigate_to_pose_w_replanning_and_recovery.xml`，改一处 recovery 并观察日志；阅读 `nav2_behavior_tree` 中对应的 C++ 节点/插件实现（`nav2_behavior_tree` 已随 Nav2 安装）。
 - 产出：调参记录（例如“膨胀半径 0.3 → 0.5 后路径变化”），带 RViz 截图和前后对比。
 
 ### 第 6 周：春节轻量周
 
 目标：不依赖主力开发机也能保持进度。
 
-- 在轻量设备上装 `ros-jazzy-moveit` 跑 `ros2 launch moveit_resources_panda_moveit_config demo.launch.py`（纯 RViz 规划，不启 Gazebo），观察 MotionPlanning 插件；不要跑 Gazebo + Nav2 全栈。
+- 在轻量设备上装 `ros-jazzy-moveit` 与 `ros-jazzy-moveit-resources-panda-moveit-config`，跑 `ros2 launch moveit_resources_panda_moveit_config demo.launch.py`（纯 RViz 规划，不启 Gazebo），观察 MotionPlanning 插件；不要跑 Gazebo + Nav2 全栈。
 - 读 MoveIt 2 官方教程：URDF/SRDF、Planning Group、`ros2_control` 控制器。
+- Python 工程：给 W1–W4 的代码补一个 `pytest` 冒烟测试（例如 Action 客户端超时路径或 JSON 校验），熟悉 `colcon test`。
 - 补写博客、整理代码 commit、复盘前 5 周卡点。
 - 产出：MoveIt 笔记、Panda demo 截图、至少 1 篇博客。
 
@@ -199,7 +305,8 @@ ros2 launch nav2_bringup tb3_simulation_launch.py map:=$HOME/map.yaml headless:=
 
 - 用 MoveIt Setup Assistant 生成配置包：`ros2 launch moveit_setup_assistant setup_assistant.launch.py`。
 - Gazebo + `ros2_control` 集成：`joint_state_broadcaster`、`joint_trajectory_controller`。
-- Python 接口用官方 `moveit_py` 或 `pymoveit2`（不要用 ROS 1 时代的 “MoveIt Commander” 说法）。
+- Python 接口用官方 `moveit_py`（`ros-jazzy-moveit-py`）或 `pymoveit2`（不要用 ROS 1 时代的 “MoveIt Commander” 说法）。
+- C++ 视角：读 `ros2_control` 的 `ControllerInterface`/硬件接口与 `gz_ros2_control` 的配置，知道 controller manager 如何加载 `joint_trajectory_controller`。
 - 可选：直接跑 `bcr_arm`（`github.com/blackcoffeerobotics/bcr_arm`，支持 Humble+Fortress、Jazzy+Harmonic、Isaac Sim）再改造。
 - 产出：抓取演示视频 + 代码仓库；能讲清楚 MoveIt 的 action 接口和 `ros2_control` 的职责边界。
 
@@ -221,14 +328,15 @@ idf.py build flash monitor
 docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -v6
 ```
 
-验收：`ros2 node list` 出现 ESP32 节点，`ros2 topic echo /<topic>` 能收到计数器。
+验收：`ros2 node list` 出现 ESP32 节点，`ros2 topic echo /<topic>` 能收到计数器。语言上会写 C++ 的固件入口、读懂 `rclc` 风格的回调与定时器，能用 `idf.py`/串口日志定位问题。
 
-**方案 B：LeRobot + SO-101**
+**方案 B：LeRobot + SO-101（或公开数据集替代）**
 
 - 安装用 `pip install lerobot`（LeRobot 原生支持 `--robot.type=so101`），不是某个名为 `so101` 的 PyPI 包；具体 calibrate/teleoperate/record 脚本路径以 LeRobot 当前文档为准。
 - 成本：官方标价约 €114/臂；遥操作通常需要主从两臂 + 3D 打印件 + 摄像头，实际约 1800–2500 元。
 - 流程：遥操作采集 10 个抓取 episode → 训练 ACT → 真机评估。入门级 GPU 可跑小批量验证流程，正式训练用云 GPU。
-- 产出：训练日志 + 真机评估视频 + 一篇“仿真与现实差异”记录（传感器噪声、延迟、标定误差）。
+- **没有硬件时**：从 Hugging Face Hub 下载公开 LeRobotDataset（例如 `lerobot/svla_so101_pickplace`），在 venv 中用 ACT 或 SmolVLA 走一遍训练/评估，重点记录数据格式、动作归一化与评估指标；仍产出训练日志与“仿真/公开数据与真实硬件差异”记录。
+- 产出：训练日志 + 真机评估视频或公开数据集评估报告 + 一篇差异记录（传感器噪声、延迟、标定误差）。
 
 ### 第 9 周：具身智能衔接项目（作品集核心）
 
@@ -236,6 +344,8 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 
 - 架构：文本指令 → LLM API（OpenAI 兼容接口）→ JSON 动作序列 → 校验（pydantic）→ ROS 2 Action（Nav2 `NavigateToPose` / MoveIt 轨迹）→ 执行反馈 → 失败重试或降级。
 - JSON 示例：`{"action":"navigate","target":"table","x":1.2,"y":0.8,"yaw":1.57}`。
+- 可测性：用 `pydantic` 定义指令模型并用 `pytest` 覆盖合法/非法输入；所有 Action 调用经过 `Policy` 适配器接口，测试时注入 mock 策略，不依赖真实机器人。
+- 若时间允许，加一个可选扩展：接入 LeRobot/SmolVLA 推理服务作为“策略层”，但安全约束（限速、超时、取消、急停）仍由确定性 ROS 2 节点负责。
 - 用仿真即可，不要求真机；重点在“LLM 输出如何映射到 ROS 2 接口、反馈怎么回传、失败怎么处理”。
 - 产出：GitHub 仓库 + 架构图 + 技术博客。
 
@@ -243,14 +353,18 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 
 - 仓库 README：环境要求、一键启动命令、演示 GIF/视频链接、架构图、踩坑记录。
 - 作品集：两个项目（ROS 2 多节点系统 + 具身衔接项目），每条用“做了什么 → 用了什么 → 结果/指标”写。
-- 面试准备：Action 的 goal/feedback/result 生命周期、TF 树、Nav2 Costmap 膨胀、`ros2_control` 与 MoveIt 的分工、Sim2Real 差异。
+- 面试准备：Action 的 goal/feedback/result 生命周期、TF 树、Nav2 Costmap 膨胀、`ros2_control` 与 MoveIt 的分工、Sim2Real 差异；能讲清 VLA 与 WAM 的区别、`rclcpp`/`rclpy` 执行器与回调组、DDS 与 Zenoh 的取舍。
+- C++ 收尾：挑一个已有节点用 C++ 重写或扩展（例如 BehaviorTree 自定义节点、导航后处理节点），用 `clang-format` 统一风格并补一个 `ament_lint` 检查。
 - 缓冲：补前面欠的账，不排新内容。
 
-## 四、权威学习资料
+## 五、权威学习资料
 
 | 资料 | 链接 | 用法 |
 | --- | --- | --- |
-| ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html | 第 1–2 周主线，按顺序做 |
+| ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html | 第 1–2 周主线，按顺序做；C++ 与 Python 两套都跑 |
+| ROS 2 Lyrical 文档 | https://docs.ros.org/en/lyrical/ | 了解最新 LTS 与迁移差异（当前基线仍是 Jazzy） |
+| Python 官方教程 | https://docs.python.org/3/tutorial/ | 2.7 节 Python 基础语法与标准库 |
+| C++ 参考 | https://en.cppreference.com/ | 2.7 节 C++17 语言与标准库查漏 |
 | Nav2 官方文档 | https://docs.nav2.org/ | 第 4–5 周；先看 Jazzy Quickstart |
 | MoveIt 2 官方教程 | https://moveit.picknik.ai/ | 第 6–7 周；Setup Assistant 教程 |
 | Gazebo Harmonic 文档 | https://gazebosim.org/docs/harmonic/ | 第 3 周；`gz sim` 命令与 SDF |
@@ -261,7 +375,9 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 | FishROS 文档 | https://fishros.com/ | 国内网络装 ROS 2 的快捷方式 |
 | 综述：Learning-based legged locomotion | Ha et al., IJRR 2025, 44(8):1396–1427, DOI 10.1177/02783649241312698 | 只读摘要与结论，建立术语框架 |
 
-## 五、过渡到具身智能：工程部署线
+> 模型与框架版本迭代快（Lyrical、VLA/WAM 系列、LeRobot 策略库均以月为单位变化），涉及具体型号时先看官方发布页/模型卡，再引用本文档。
+
+## 六、过渡到具身智能：工程部署线
 
 具身智能开发分两条线：**算法/学习线**（VLA、强化学习、Sim2Real）和**工程/部署线**（系统集成、真机部署、数据闭环）。后端背景更适合后者。
 
@@ -279,7 +395,7 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 
 **面试话术**：讲清楚 LLM 输出的 JSON 怎么映射到 ROS 2 Action Goal、Nav2/MoveIt 的反馈怎么回传给上层、失败时怎么降级（超时、目标不可达、规划失败重试）。
 
-## 六、应对 AI 冲击：Skydive 之后
+## 七、应对 AI 冲击：Skydive 之后
 
 ### 发生了什么（2026-11 至 2026-12）
 
@@ -305,12 +421,14 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 
 本路线里的 Launch 多节点编排、Nav2 调参、TF2 坐标变换、micro-ROS 硬件闭环、Sim2Real 差距处理，都是“让机器人系统在真实物理世界里可靠运行”的工程能力，是 Skydive 类工具不会帮忙排查的。
 
-## 七、关键提示与风险
+## 八、关键提示与风险
 
 - **不要照搬 90 天转算法岗的路线**：那类路线走仿真训练 + 强化学习 + Sim2Real，学历门槛高（硕士占比极高），与本路线定位不同。
 - **纯仿真项目说服力有限**：仿真项目是入场券，但尽量加入真机或硬件环节（哪怕 ESP32 最小规模）。
 - **ROS 岗位数量少但有效竞争比低**（经验判断，投递前需自行在招聘平台核实目标城市在招数量）：前提是用项目产出证明自己，而不是指望“学完 ROS 就能投”。
 - **不要停在“写节点练习题”阶段**：真正具备机器人开发感觉的是 TF2 + URDF + 可视化，以及自己从头搭一个最小系统、再做一次实质性改造。
+- **不要跳过 C++**：Python 能让你快速入门，但 Nav2/MoveIt/`ros2_control` 的核心实现与插件开发都在 C++；至少要能读 C++ 源码、改小节点、写 CMake 与测试（见 2.7 节）。
+- **不要被新模型带偏**：VLA/WAM/世界模型迭代极快，10 周内只做认知与接口了解；把精力放在可复现的系统集成、导航调参、真机/数据闭环上，面试时讲“我如何把模型输出的动作安全落到 ROS 2”。
 - **ROS 社区对后端语言不友好**：包和文档绝大多数是 C++/Python，C++/Python 绕不开，Java 等语言只能作为理解框架的跳板或通过 rosbridge 做外围控制。
-- **全职学习的节奏**：每天 6–8 小时，卡住时优先保证“能跑通”而不是“全学懂”，细节在改造项目中补。
+- **全职学习的节奏**：每天 6–8 小时，卡住时优先保证“能跑通”而不是“全学懂”，细节在改造项目中补；语言学习每天 30–60 分钟即可，不要为刷语法额外开周。
 - **预算**：ESP32 + micro-ROS 约 30–100 元；SO-101 主从两臂 + 配件约 1800–2500 元；云 GPU 按量付费。
