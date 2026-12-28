@@ -2,6 +2,7 @@
 
 > 用法：每天开始前看“需准备的资料”，完成后勾选任务清单、填写“执行记录”。本文件随仓库提交，周末直接作为复盘素材。
 > 计划详情与代码见 [第一周行动计划](week1-plan.md)；背景见 [学习路线](learning-roadmap.md)。
+> 语言练习：每天 30–60 分钟 Python 工程练习（类型标注、`logging`、`pytest`）已并入对应 Day 的任务，不单独加时；W2 的 C++ 起步只需在 Day 7 确认工具链。
 
 ## 〇、开工前准备（Day 0 完成）
 
@@ -23,7 +24,10 @@
 - [ ] `ros2 run demo_nodes_cpp talker` 与 `demo_nodes_py listener` 互通
 - [ ] `glxinfo -B | grep "OpenGL renderer"` 显示真实 GPU（台式机 AMD 型号 / 笔记本 WSL `D3D12 (NVIDIA GeForce ...)`，非 `llvmpipe`）；NVIDIA 卡 `nvidia-smi` 正常
 - [ ] 已装 `mesa-utils`、`graphviz`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`
-- [ ] 已装 `ros-jazzy-urdf-tutorial`（W2 预习用）
+- [ ] 已装 `ros-jazzy-urdf-tutorial`、`ros-jazzy-xacro`、`ros-jazzy-joint-state-publisher-gui`（W2 用）
+- [ ] 已装 C++ 构建依赖 `ament_cmake`（`ros2 pkg prefix ament_cmake` 有输出，W2 用）
+- [ ] 默认 RMW 为 Fast DDS：`printenv | grep RMW_IMPLEMENTATION` 无输出（本路线全程不要混用 RMW）
+- [ ] Python 基线：`python3 --version` 为 3.12.x；`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"` 有输出
 - [ ] 工作空间 `~/ros2_learning` 已创建并首次 commit
 - [ ] `.gitignore` 已排除 `build/`、`install/`、`log/`
 
@@ -34,6 +38,8 @@
 | 学习路线 | 本仓库 `docs/learning-roadmap.md` | 每天 | [ ] |
 | 第一周计划 | 本仓库 `docs/week1-plan.md` | 每天 | [ ] |
 | ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html（重点：Understanding topics / services / actions、Launch） | Day 1–4 | [ ] |
+| Python 官方教程 | https://docs.python.org/3/tutorial/（类型标注、`logging`、异常） | Day 1–5 | [ ] |
+| pytest 文档 | https://docs.pytest.org/en/stable/（`monkeypatch`、fixture） | Day 2–3 | [ ] |
 | Turtlesim 包说明 | `ros2 interface show turtlesim/action/RotateAbsolute`（终端直接查） | Day 3 | [ ] |
 | 宇树科技招股书 PDF | 交易所/公司官方披露渠道下载，备好可 Ctrl+F 的 PDF（不是图片扫描版） | Day 2 | [ ] |
 | 综述论文 | *Learning-based legged locomotion: State of the art and future perspectives*，Ha et al., IJRR 2025, 44(8):1396–1427，DOI 10.1177/02783649241312698；只需摘要 + 引言 + 结论 | Day 4 | [ ] |
@@ -59,6 +65,8 @@
 ### 任务清单
 - [ ] 终端 A：`ros2 run demo_nodes_cpp talker`；终端 B：`ros2 run demo_nodes_py listener`，看到 `I heard [Hello World]`
 - [ ] 记录环境版本：`echo $ROS_DISTRO`、`gz sim --version`、`glxinfo -B | grep "OpenGL renderer"`
+- [ ] 确认默认 RMW：`printenv | grep RMW_IMPLEMENTATION` 无输出（默认 Fast DDS，全程不混用）
+- [ ] 确认 Python 基线：`python3 --version`（3.12.x）、`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"`
 - [ ] 创建包与工作空间：
   - [ ] `mkdir -p ~/ros2_learning/src && cd ~/ros2_learning/src`
   - [ ] `ros2 pkg create --build-type ament_python ros2_learning --dependencies rclpy geometry_msgs turtlesim`
@@ -71,6 +79,7 @@
 
 ### 验收
 - [ ] talker/listener 互通截图或日志已存
+- [ ] RMW 与 Python/pytest 基线检查结果已记录
 - [ ] 开篇帖链接可访问：______
 - [ ] `git log` 有 1 条工作空间初始化提交
 
@@ -100,8 +109,11 @@
 - [ ] `ros2 topic echo /turtle1/pose --once`；`ros2 service list | grep turtle`；`ros2 service call /reset std_srvs/srv/Empty`
 - [ ] 命令行发布一次速度：`ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"`
 - [ ] 编写 `circle_driver.py`（10Hz 定时发布 `Twist`，`linear.x=2.0`，`angular.z=1.0`）
+- [ ] Python 工程（30 分钟）：给 `circle_driver.py` 补 `from __future__ import annotations`、类型标注与 `self.get_logger().info(...)`
+- [ ] 编写 `test/test_circle_driver.py`：`monkeypatch` `node.pub.publish`，调用 `node.tick()`，断言 `linear.x == 2.0`、`angular.z == 1.0`；`pytest -q` 通过
 - [ ] `setup.py` 的 `console_scripts` 注册 `circle_driver`，`colcon build --symlink-install`，`source install/setup.bash`
 - [ ] 运行 `ros2 run ros2_learning circle_driver`，确认海龟画出闭合圆（半径 2 m、周期约 6.3 s）
+- [ ] 跑一次 `colcon test --packages-select ros2_learning`，确认新用例被收集且通过
 - [ ] 笔记：`linear.x`/`angular.z` 单位、为什么用 10Hz、为什么要 `source install/setup.bash`
 - [ ] 招股书速览（1.5h），记三个数字：
   - [ ] 人形毛利率 87.67% → 69.26% → 63.18%（均价 59.34 万 → 16.64 万元）
@@ -112,6 +124,7 @@
 ### 验收
 - [ ] 海龟画圆截图已存
 - [ ] `circle_driver.py` 已 commit（提交信息写清做了什么）
+- [ ] `test_circle_driver.py` 在本地 `pytest -q` 与 `colcon test` 中通过
 - [ ] 招股书笔记 3 个数字完整
 
 ### 执行记录
@@ -140,6 +153,7 @@
 - [ ] 命令行验证：`ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback`
 - [ ] 编写 `rotate_client.py`：`ActionClient` + `wait_for_server`（带超时轮询）+ `send_goal_async(goal, feedback_callback=...)` + `get_result_async()` + `.result.result`
 - [ ] 注册 `rotate_client`，build 后运行，确认打印 `remaining` 递减和最终 `delta`
+- [ ] Python 工程（30 分钟）：给 `RotateClient` 补类型标注；写 `test/test_rotate_client.py`，`monkeypatch` `server_is_ready` 返回 `False`，断言 `wait_for_server` 超时返回 `False` 且不抛异常；对比 `get_logger().info/warn/error` 输出
 - [ ] 填表：6 个仓库的语言 / ROS 2 版本要求 / 依赖的中间件或仿真器
 
 | 仓库 | 语言 | ROS 2 版本 / 仿真要求 | 依赖中间件或关键包 | 对应周次 |
@@ -155,6 +169,7 @@
 
 ### 验收
 - [ ] `rotate_client.py` 运行日志（含 `remaining` 与 `delta`）已存
+- [ ] `test_rotate_client.py` 超时路径用例通过
 - [ ] 仓库表格 6 行填写完整
 - [ ] 代码已 commit
 
@@ -194,6 +209,7 @@
 - [ ] Launch 运行录屏 / 截图已存
 - [ ] 综述笔记 1 条（三点齐全）
 - [ ] `git log` 有 Launch 相关提交且已 push
+- [ ] `colcon test --packages-select ros2_learning` 已运行并记录结果
 
 ### 执行记录
 
@@ -221,11 +237,13 @@
 - [ ] 终端 C：`ros2 run tf2_tools view_frames`，`dot -Tpdf frames_*.gv -o frames.pdf`
 - [ ] 理解并记下：`map → odom` 由定位 / SLAM 发布，`odom → base_link` 由里程计 / `robot_state_publisher` 发布
 - [ ] 可选：写最小 Python TF listener（`Buffer` + `TransformListener` + `lookup_transform`）
+- [ ] Python 工程（30 分钟）：跑 `colcon test --packages-select ros2_learning`，修掉 `ament_flake8`/`ament_pep257` 报出的行宽或命名问题，记录通过结果
 - [ ] 发布博客《第一周复盘：ROS 2 通信跑通 + 宇树招股书的三个信号》
 - [ ] 内容包含：环境验证结果 → Topic/Service → Action 代码片段与反馈日志 → Launch 结构 → 招股书三个数字 → 下周计划
 
 ### 验收
 - [ ] TF 树 PDF / 截图已存
+- [ ] `colcon test` 与 lint 通过记录已存
 - [ ] 第二篇博客链接可访问：______
 
 ### 执行记录
@@ -255,12 +273,14 @@
   - [ ] Turtlesim 不动：`ros2 topic info /turtle1/cmd_vel -v`，确认发布频率 > 1Hz
 - [ ] 在 r/AskRobotics 或 ROS Discourse 回答 1 个具体技术问题（或记录想回答但答不了的）
 - [ ] 清理调试输出，补 `README.md`（3 个节点怎么运行），确认 `.gitignore` 生效
+- [ ] 跑一次 `colcon test --packages-select ros2_learning && colcon test-result --verbose`，确认新增 `pytest` 用例与 lint 全部通过（`test_copyright.py` 跳过属预期）
 - [ ] 写一条有意义的 commit 并 push
 
 ### 验收
 - [ ] 补漏清单每项要么已解决，要么写明未解决原因
 - [ ] 社区互动记录（链接或截图）已存
 - [ ] 仓库 README 能让陌生人跑通 3 个节点
+- [ ] `colcon test-result --verbose` 无失败项
 
 ### 执行记录
 
@@ -285,19 +305,21 @@
 - [ ] 环境确认（不提前学 URDF）：
   - [ ] `gz sim -v 4` 能弹出 Gazebo 空窗口
   - [ ] `gz sim --versions` 确认 gz-sim 8.x
-  - [ ] `ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial"` 有输出
+  - [ ] `ros2 pkg list | grep -E "ros_gz|nav2_minimal|urdf_tutorial|xacro|joint_state_publisher_gui|ament_cmake"` 有输出
 - [ ] 若 Gazebo 黑屏 / 闪退：先 `glxinfo -B`，排查 `llvmpipe` / Windows 驱动 / `GALLIUM_DRIVER=d3d12`（NVIDIA 卡同时看 `nvidia-smi`），记录排查结果
-- [ ] 确认 W2 依赖已装：`ros-jazzy-urdf-tutorial`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`、`graphviz`
+- [ ] 确认 W2 依赖已装：`ros-jazzy-urdf-tutorial`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`、`ros-jazzy-xacro`、`ros-jazzy-joint-state-publisher-gui`、`graphviz`
+- [ ] 确认 C++ 工具链就绪：`g++ --version`、`cmake --version`、`source /opt/ros/jazzy/setup.bash && ros2 pkg prefix ament_cmake`
 - [ ] 写周复盘（博客草稿或 `notes/week1-review.md`）：
-  - [ ] 跑通了什么（Talker/Listener、Topic 控制、Action 客户端、Launch、静态 TF）
+  - [ ] 跑通了什么（Talker/Listener、Topic 控制、Action 客户端、Launch、静态 TF、`pytest` 冒烟测试与 `colcon test`）
   - [ ] 卡住了什么（报错、排查路径、耗时）
-  - [ ] 补充学习收获（招股书 3 个数字、综述 1 个框架、5 个仓库技术栈）
+  - [ ] 补充学习收获（招股书 3 个数字、综述 1 个框架、5 个仓库技术栈；Python 类型标注/`logging` 用在了哪里）
   - [ ] 下周要改的一件事（只写 1 条）
 - [ ] 更新本文件“周度汇总”
 
 ### 验收
 - [ ] 周复盘成文
 - [ ] Gazebo 能启动（或已记录阻塞原因与计划）
+- [ ] W2 依赖与 C++ 工具链确认结果已记录
 
 ### 执行记录
 
@@ -327,6 +349,7 @@
 | 7 | 综述笔记 | [ ] |  |
 | 8 | 5 个仓库笔记 | [ ] |  |
 | 9 | 代码 push 到 `ros2-learning` | [ ] |  |
+| 10 | `test/test_circle_driver.py`、`test/test_rotate_client.py` 与 `colcon test` 通过 | [ ] |  |
 
 ### 8.2 时间统计
 
@@ -344,4 +367,5 @@
 
 - 本周卡点里仍未解决、需要带进 W2 的：______
 - 下周只改的一件事：______
-- 下周开始前要准备的资料（URDF 教程、`my_robot_description` 包规划）：______
+- 下周开始前要准备的资料（URDF 教程、`my_robot_description` 包规划、C++ `rclcpp` 最小发布者示例）：______
+- 本周 Python 类型标注/`logging`/`pytest` 哪些已用顺手、哪些需要 W2 继续补：______
