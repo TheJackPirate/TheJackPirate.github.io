@@ -4,6 +4,7 @@
 
 ## 文档
 
+- [ROS 简介（主要特点 + ROS 1 / ROS 2 区别）](docs/ros-introduction.md)
 - [学习路线（能力策略 + 10 周计划 + 环境基线）](docs/learning-roadmap.md)
 - [第一周行动计划（2026-12-28 至 2027-01-03）](docs/week1-plan.md)
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](docs/week1-execution.md)
