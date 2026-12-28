@@ -1,7 +1,7 @@
 # ROS 2 工程问题速查：解决什么、哪些有价值、仿真与真机差距
 
 > 用途：遇到“节点在但没数据 / 机器人不动 / 仿真正常真机失败”时先看本页，完成问题分类后再跳到对应文档。
-> 关联文档：[学习路线](learning-roadmap.md)（2.8 硬件方案、第四章诊断/安全/Sim2Real）、[困难问题与排错记录](troubleshooting-log.md)（具体案例）、[ROS 简介](introduction/ros.md)、[DDS 简介](introduction/dds.md)、[QoS 简介](introduction/qos.md)。
+> 关联文档：[学习路线](learning-roadmap.md)（第四章诊断/安全/Sim2Real）、[物理世界真机硬件方案](hardware-plan.md)、[困难问题与排错记录](troubleshooting-log.md)（具体案例）、[ROS 简介](introduction/ros.md)、[DDS 简介](introduction/dds.md)、[QoS 简介](introduction/qos.md)。
 
 ## 一、ROS 2 解决了什么问题
 
@@ -98,7 +98,7 @@
 4. **真机评估**：相同任务、相同评估脚本跑 10 次；失败案例分类（感知/规划/控制/机械/通信）。
 5. **结论**：写清“哪类差距最大、改了哪个参数、成功率提升多少、还剩什么没解决”。
 
-详细方法见 [学习路线](learning-roadmap.md) 4.4 节；真机硬件方案见 2.8 节；安全与降级见 4.3 节。
+详细方法见 [学习路线](learning-roadmap.md) 4.4 节；真机硬件方案见 [物理世界真机硬件方案](hardware-plan.md)；安全与降级见 4.3 节。
 
 ## 八、现象 → 优先排查入口
 

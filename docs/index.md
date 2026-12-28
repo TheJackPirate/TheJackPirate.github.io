@@ -12,6 +12,7 @@ title: ROS 2 学习路线与第一周计划
 - [DDS 简介（主要特点 + 主流实现）](introduction/dds.md)
 - [QoS 简介（DDS QoS 策略 + ROS 2 配置）](introduction/qos.md)
 - [学习路线（能力策略 + 10 周计划 + 环境基线）](learning-roadmap.md)
+- [物理世界真机硬件方案与成本控制（BOM、接线、验收）](hardware-plan.md)
 - [2026 年机器人相关技术方向（ROS 2 / VLA / WAM / LeRobot）](robot-tech-trends-2026.md)
 - [ROS 2 工程问题速查（解决什么 + 差距与排查入口）](ros2-problem-lookup.md)
 - [第一周行动计划（2026-12-28 至 2027-01-03）](week1-plan.md)
