@@ -9,7 +9,6 @@
 | --- | --- | --- | --- |
 | T-001 | 2026-12-27 | Ubuntu 双系统无法使用 Windows 版 VPN | 台式机 Ubuntu 24.04 双系统 |
 | T-002 | 2026-12-27 | 安装 Clash Verge Rev 报 `:arm64` 依赖不可安装 | 台式机 Ubuntu 24.04 双系统 |
-| T-003 | 2026-12-27 | Ubuntu 下 Chrome 界面由英文改中文不生效 | 台式机 Ubuntu 24.04 双系统 |
 
 ## T-001 Ubuntu 双系统无法使用 Windows 版 VPN
 
@@ -63,46 +62,3 @@ sudo apt install "./Clash.Verge_2.6.0_amd64.deb"   # 路径含空格，必须加
 ```
 
 **教训**：下载 .deb 前先 `uname -m`（或 `dpkg --print-architecture`）确认架构，文件名结尾是 `_amd64.deb` 还是 `_arm64.deb` 要看清楚。
-
-## T-003 Ubuntu 下 Chrome 界面由英文改中文不生效
-
-**现象**：已在 `chrome://settings/languages` 添加「中文（简体）」并勾选「将 Google Chrome 显示为此语言」，重启后界面仍是英文。
-
-**根因**：Linux 下 Chrome 的界面语言由系统 locale 和中文语言包决定；系统缺少 `zh_CN` locale 时，设置页里的语言选项不会真正生效。
-
-**解决**：
-
-1. 检查中文 locale 是否存在：
-
-   ```bash
-   locale -a | grep -i zh
-   ```
-
-2. 没有输出则安装中文语言包并生成 locale：
-
-   ```bash
-   sudo apt install language-pack-zh-hans fonts-noto-cjk
-   sudo locale-gen zh_CN.UTF-8
-   sudo update-locale LANG=zh_CN.UTF-8 LANGUAGE=zh_CN:zh
-   ```
-
-3. 彻底退出 Chrome（只关窗口不算）后重新启动验证：
-
-   ```bash
-   pkill -f google-chrome
-   LANGUAGE=zh_CN:zh google-chrome-stable
-   ```
-
-4. 生效后让从应用菜单启动也固定为中文：给桌面入口的启动命令加 `--lang=zh-CN`：
-
-   ```bash
-   cp /usr/share/applications/google-chrome.desktop ~/.local/share/applications/
-   sed -i 's|/usr/bin/google-chrome-stable|/usr/bin/google-chrome-stable --lang=zh-CN|g' ~/.local/share/applications/google-chrome.desktop
-   update-desktop-database ~/.local/share/applications
-   ```
-
-5. 注销重新登录一次让系统 locale 生效，再从应用菜单打开 Chrome。
-
-**验证**：`chrome://version` 的「命令行」一栏应包含 `--lang=zh-CN`；没有则说明不是从改过的桌面入口启动的。
-
-**备注**：若 `locale -a` 已有 `zh_CN.utf8`，跳过第 2 步直接做第 3 步。只想让 Ubuntu 整个桌面变中文，到「设置 → 区域与语言」把语言改为中文后注销重登。
