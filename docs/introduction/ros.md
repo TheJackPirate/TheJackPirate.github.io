@@ -148,7 +148,7 @@ ROS 2：
 - **话题/服务**：概念不变，但 ROS 2 接口命名带类别目录。例如 ROS 1 的 `geometry_msgs/Twist` 在 ROS 2 中写作 `geometry_msgs/msg/Twist`，服务写作 `std_srvs/srv/Empty`。
 - **参数**：ROS 1 是全局参数服务器（`rosparam`），所有节点共享一个命名空间树；ROS 2 参数属于节点，节点通过 `declare_parameter` 声明类型，可设置描述、范围和变更回调，用 `ros2 param list/get/set/describe` 操作。参数不再是跨节点共享状态，跨节点同步要靠服务或话题。
 - **动作**：ROS 1 用 `actionlib`；ROS 2 用基于话题和服务的原生 Action（`rclcpp_action` / `rclpy.action`），CLI 为 `ros2 action send_goal`，带反馈、取消、抢占等语义。
-- **QoS**：ROS 1 只有队列长度 `queue_size`（发布端/订阅端）；ROS 2 把 `reliability`（`reliable` / `best_effort`）、`durability`（是否给后加入的订阅者补发历史）、`history`、`depth`、`deadline`、`liveliness`、`lifespan` 变成可配置项。发布者与订阅者 QoS 不兼容时不会建立通信，这是 ROS 2 特有的排错点，用 `ros2 topic info -v` 查看两端 QoS。
+- **QoS**：ROS 1 只有队列长度 `queue_size`（发布端/订阅端）；ROS 2 把 `reliability`（`reliable` / `best_effort`）、`durability`（是否给后加入的订阅者补发历史）、`history`、`depth`、`deadline`、`liveliness`、`lifespan` 变成可配置项。发布者与订阅者 QoS 不兼容时不会建立通信，这是 ROS 2 特有的排错点，用 `ros2 topic info -v` 查看两端 QoS。详细说明见 [QoS 简介](qos.md)。
 - **时间**：两者都有仿真时间（`use_sim_time`）；ROS 2 中它是节点级参数，节点声明后可用 `ros2 param get /节点名 use_sim_time` 查看。
 
 ### 3.4 构建、启动与接口定义
@@ -239,4 +239,4 @@ ROS 2：
 - ROS 2 官方文档（Jazzy）：<https://docs.ros.org/en/jazzy/>
 - ROS 2 发行版时间表 REP 2000：<https://ros.org/reps/rep-2000.html>
 - ROS 1 Noetic EOL 公告：<https://www.ros.org/blog/noetic-eol/>
-- 相关站内文档：[学习路线](../learning-roadmap.md)、[第一周行动计划](../week1-plan.md)、[双系统与 WSL2 环境清单](../env-setup-checklist.md)、[困难问题与排错记录](../troubleshooting-log.md)
+- 相关站内文档：[DDS 简介](dds.md)、[QoS 简介](qos.md)、[学习路线](../learning-roadmap.md)、[第一周行动计划](../week1-plan.md)、[双系统与 WSL2 环境清单](../env-setup-checklist.md)、[困难问题与排错记录](../troubleshooting-log.md)

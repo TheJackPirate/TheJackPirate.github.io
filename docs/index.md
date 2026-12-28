@@ -10,6 +10,7 @@ title: ROS 2 学习路线与第一周计划
 
 - [ROS 简介（主要特点 + ROS 1 / ROS 2 区别）](introduction/ros.md)
 - [DDS 简介（主要特点 + 主流实现）](introduction/dds.md)
+- [QoS 简介（DDS QoS 策略 + ROS 2 配置）](introduction/qos.md)
 - [学习路线（能力策略 + 10 周计划 + 环境基线）](learning-roadmap.md)
 - [第一周行动计划（2026-12-28 至 2027-01-03）](week1-plan.md)
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](week1-execution.md)
