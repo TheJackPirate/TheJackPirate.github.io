@@ -1,7 +1,7 @@
 # 2026 年机器人相关技术方向（认知补强）
 
-> 用途：2026 年机器人相关技术方向的认知速查，作为 [学习路线](learning-roadmap.md) 的补充阅读。
-> 边界：只做方向判断和与学习路线的连接；不新增周次，也不要求装 Isaac Sim/RTX。主线仍在 Gazebo + Jazzy，真机按 [物理世界真机硬件方案](hardware-plan.md) 方案 A/B 补齐（AMD 显卡 + GTX 16 系笔记本也能完成全部真机演示）。
+> 用途：2026 年机器人相关技术方向的认知速查，作为 [学习路线](../roadmap/learning-roadmap.md) 的补充阅读。
+> 边界：只做方向判断和与学习路线的连接；不新增周次，也不要求装 Isaac Sim/RTX。主线仍在 Gazebo + Jazzy，真机按 [物理世界真机硬件方案](../setup/hardware-plan.md) 方案 A/B 补齐（AMD 显卡 + GTX 16 系笔记本也能完成全部真机演示）。
 
 ## 一、ROS 2 发行版与中间件
 
@@ -42,13 +42,13 @@
 - **策略库**（版本迭代快，以当前文档为准）：ACT、Diffusion Policy、VQ-BeT、SmolVLA、π0/π0.5、GR00T 等已进入 LeRobot 生态；先用 `--policy.type=act` 跑通，再按显存试 SmolVLA/π0。
 - **硬件**：SO-101 / LeKiwi / Koch 等社区平台；没有硬件时，用公开 LeRobot 数据集 + 仿真基准（如 LIBERO、Meta-World）走一遍训练与评估。
 - **仿真与控制**：Gazebo Harmonic（Jazzy）/ Jetty（Lyrical）；MuJoCo 适合接触密集与强化学习，可选放在 W7 之后；Isaac Sim/Lab 需要 RTX，不在本路线内；Nav2 的 MPPI / Smac / 行为树与 `ros2_control` + MoveIt 2 是工程主线。
-- **环境隔离**：LeRobot 与训练依赖放独立 venv，运行 ROS 节点仍用系统 Python，避免 `rclpy` 导入失败（见 [环境清单](env-setup-checklist.md) 第 6 节）。
+- **环境隔离**：LeRobot 与训练依赖放独立 venv，运行 ROS 节点仍用系统 Python，避免 `rclpy` 导入失败（见 [环境清单](../setup/env-setup-checklist.md) 第 6 节）。
 
 ## 五、对本路线的低成本行动
 
 - W1：`printenv | grep RMW_IMPLEMENTATION` 确认默认 Fast DDS；知道 DDS/Zenoh 可切换，但同一组节点必须使用同一种 RMW。Jazzy 默认未装 `rmw_zenoh_cpp`，要试需先 `sudo apt install ros-jazzy-rmw-zenoh-cpp`。
 - W4：用 `nav2_simple_commander` 程序化发送导航目标，不只手点 RViz。
 - W7：先用 `moveit_py` / `pymoveit2` 跑通抓取，再读 `ros2_control` 的 controller manager 接口。
-- W8：无 SO-101 时用 Hub 公开 LeRobot 数据集 + 小型 ACT 训练/评估；有硬件先采 10–20 条 episode。Hugging Face Hub 上的 `lerobot/svla_so101_pickplace` 可作为现成数据集起点（以当前 Hub 页面为准）。同时按 [学习路线](learning-roadmap.md) 4.1 节诊断清单记录真机故障，按 4.4 节流程量化 Sim2Real 差距。
+- W8：无 SO-101 时用 Hub 公开 LeRobot 数据集 + 小型 ACT 训练/评估；有硬件先采 10–20 条 episode。Hugging Face Hub 上的 `lerobot/svla_so101_pickplace` 可作为现成数据集起点（以当前 Hub 页面为准）。同时按 [学习路线](../roadmap/learning-roadmap.md) 4.1 节诊断清单记录真机故障，按 4.4 节流程量化 Sim2Real 差距。
 - W9：`Policy` 适配器 + mock 策略；模型服务与 ROS 控制节点分离，所有安全约束放在确定性节点；真机演示前先跑故障注入（超时、取消、超速、非法 JSON、断连）。
 - W10：面试能讲清 VLA / WAM、Zenoh / DDS、慢思考 / 快控制分层；可选做一次 Zenoh talker/listener 对比；准备好讲自己的安全层、标定流程和一次真实故障排查。

@@ -2,7 +2,7 @@
 
 > 适用场景：**Win10 台式机安装 Ubuntu 24.04 双系统（主力）**；**Win10 笔记本安装 WSL2 + Ubuntu 24.04（备选）**。
 > 目标环境：Ubuntu 24.04 LTS + ROS 2 Jazzy + Gazebo Harmonic（`gz sim` 8.x）+ Nav2 + MoveIt 2。
-> 用法：按编号顺序执行，每一步都有验证命令，通过后再勾下一项。环境选型依据见 [学习路线](learning-roadmap.md)，与本清单对应的验收项见 [第一周任务执行清单 0.2 节](week1-execution.md#02-环境检查)。
+> 用法：按编号顺序执行，每一步都有验证命令，通过后再勾下一项。环境选型依据见 [学习路线](../roadmap/learning-roadmap.md)，与本清单对应的验收项见 [第一周任务执行清单 0.2 节](../roadmap/week1-execution.md#02-环境检查)。
 
 ## 〇、总览
 
@@ -511,7 +511,7 @@
 
 ## 六、代码仓库与工作空间
 
-> `ros2-learning` 仓库已初始化并有 `README.md`，**不要再执行 `git init` 后强行 push**；直接 clone 到统一的 `~/ros2_learning` 路径（注意目录名用下划线，与 [第一周任务执行清单](week1-execution.md) 一致）。
+> `ros2-learning` 仓库已初始化并有 `README.md`，**不要再执行 `git init` 后强行 push**；直接 clone 到统一的 `~/ros2_learning` 路径（注意目录名用下划线，与 [第一周任务执行清单](../roadmap/week1-execution.md) 一致）。
 
 - [ ] 克隆两个仓库（两台机器都执行；路径保持完全一致）：
   ```bash
@@ -683,7 +683,7 @@
 ### 8.3 两机联调
 
 - [ ] 台式机做一次测试提交并 push，笔记本 `git pull` 能看到；笔记本修改后再 push，台式机 `git pull` 同步
-- [ ] 对应 [第一周任务执行清单 0.2 环境检查](week1-execution.md#02-环境检查) 全部可勾选
+- [ ] 对应 [第一周任务执行清单 0.2 环境检查](../roadmap/week1-execution.md#02-环境检查) 全部可勾选
 
 ## 九、注意事项与排错速查
 

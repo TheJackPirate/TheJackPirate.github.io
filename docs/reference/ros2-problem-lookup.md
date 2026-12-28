@@ -1,7 +1,7 @@
 # ROS 2 工程问题速查：解决什么、哪些有价值、仿真与真机差距
 
 > 用途：遇到“节点在但没数据 / 机器人不动 / 仿真正常真机失败”时先看本页，完成问题分类后再跳到对应文档。
-> 关联文档：[学习路线](learning-roadmap.md)（第四章诊断/安全/Sim2Real）、[物理世界真机硬件方案](hardware-plan.md)、[困难问题与排错记录](troubleshooting-log.md)（具体案例）、[ROS 简介](introduction/ros.md)、[DDS 简介](introduction/dds.md)、[QoS 简介](introduction/qos.md)。
+> 关联文档：[学习路线](../roadmap/learning-roadmap.md)（第四章诊断/安全/Sim2Real）、[物理世界真机硬件方案](../setup/hardware-plan.md)、[困难问题与排错记录](troubleshooting-log.md)（具体案例）、[ROS 简介](../introduction/ros.md)、[DDS 简介](../introduction/dds.md)、[QoS 简介](../introduction/qos.md)。
 
 ## 一、ROS 2 解决了什么问题
 
@@ -32,7 +32,7 @@
 8. **真机特有**：供电、串口权限、`udev` 设备名、急停状态、传感器标定、WiFi/串口丢包。
 9. **录包复现**：`ros2 bag record`，再用 `ros2 bag play --clock` 离线复现。
 
-> 详细命令顺序见 [学习路线](learning-roadmap.md) 4.1 节；每个实际案例按「现象 → 根因 → 解决 → 验证」写入 [困难问题与排错记录](troubleshooting-log.md)。
+> 详细命令顺序见 [学习路线](../roadmap/learning-roadmap.md) 4.1 节；每个实际案例按「现象 → 根因 → 解决 → 验证」写入 [困难问题与排错记录](troubleshooting-log.md)。
 
 ## 三、仿真里容易遇到的问题
 
@@ -98,13 +98,13 @@
 4. **真机评估**：相同任务、相同评估脚本跑 10 次；失败案例分类（感知/规划/控制/机械/通信）。
 5. **结论**：写清“哪类差距最大、改了哪个参数、成功率提升多少、还剩什么没解决”。
 
-详细方法见 [学习路线](learning-roadmap.md) 4.4 节；真机硬件方案见 [物理世界真机硬件方案](hardware-plan.md)；安全与降级见 4.3 节。
+详细方法见 [学习路线](../roadmap/learning-roadmap.md) 4.4 节；真机硬件方案见 [物理世界真机硬件方案](../setup/hardware-plan.md)；安全与降级见 4.3 节。
 
 ## 八、现象 → 优先排查入口
 
 | 你看到的现象 | 优先查 | 参考位置 |
 | --- | --- | --- |
-| 节点在但订阅不到数据 | 话题名/类型/QoS/domain/RMW | 本文 2、5；[QoS 简介](introduction/qos.md) |
+| 节点在但订阅不到数据 | 话题名/类型/QoS/domain/RMW | 本文 2、5；[QoS 简介](../introduction/qos.md) |
 | TF 报错或坐标对不上 | `use_sim_time`、`frame_id`、父子链 | 本文 2；学习路线 4.1 节 |
 | 仿真正常、真机失败 | 系统辨识、延迟、摩擦、标定、传感器噪声 | 本文 7；学习路线 4.4 节 |
 | 话题有数据但机器人不动 | `cmd_vel` 频率、电机使能、急停、安全状态、串口/网络 | 本文 4；[排错记录](troubleshooting-log.md) |

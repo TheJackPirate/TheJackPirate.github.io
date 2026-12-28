@@ -166,14 +166,14 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 
 ### 2.8 物理世界硬件方案与成本控制
 
-真机硬件选型、BOM、预算、采购、接线、装配、软件接入和验收明细已独立成文：[物理世界真机硬件方案与成本控制](hardware-plan.md)。
+真机硬件选型、BOM、预算、采购、接线、装配、软件接入和验收明细已独立成文：[物理世界真机硬件方案与成本控制](../setup/hardware-plan.md)。
 
 - 预算速览：方案 A 最小真机导航底盘约 ¥650–1100（复用现有电脑）；方案 B SO-101 单臂约 ¥900–1500（自装）/ ¥1500–2000（整套）；方案 C ESP32 小实验约 ¥100–300；标准组合 A+B 约 ¥1600–2600。
 - 采购节奏：W2 结束前下单方案 A；W6 前决定是否加方案 B；不要同时买。
 
 ## 三、延伸阅读：2026 年机器人相关技术方向
 
-2026 年 ROS 2 发行版与中间件、VLA 模型、世界模型/WAM、LeRobot 工具链等方向的速查已独立成文：[2026 年机器人相关技术方向](robot-tech-trends-2026.md)。本路线主线仍按第五章的 10 周计划执行，真机硬件方案见 2.8 节，工程方法见第四章。
+2026 年 ROS 2 发行版与中间件、VLA 模型、世界模型/WAM、LeRobot 工具链等方向的速查已独立成文：[2026 年机器人相关技术方向](../reference/robot-tech-trends-2026.md)。本路线主线仍按第五章的 10 周计划执行，真机硬件方案见 2.8 节，工程方法见第四章。
 
 > 该文档以月为单位更新；本路线只保留与 10 周计划和真机方案直接相关的结论，遇到型号/版本差异先查该文档或官方发布页。
 
@@ -183,10 +183,10 @@ pkg-config --modversion ignition-gazebo6    # Fortress 版本 6.x；启动命令
 
 ### 4.1 系统诊断清单：定位“机器人为什么不动”
 
-遇到“节点在但没数据、机器人不动、导航卡住、真机没反应”时，按固定顺序排查，每次把结果写进 `docs/troubleshooting-log.md`（沿用 T-xxx 编号）：
+遇到“节点在但没数据、机器人不动、导航卡住、真机没反应”时，按固定顺序排查，每次把结果写进 `docs/reference/troubleshooting-log.md`（沿用 T-xxx 编号）：
 
 1. **进程与节点**：`ros2 node list`、`ros2 doctor --report`；确认目标节点是否启动、是否崩溃、是否在正确的 `ROS_DOMAIN_ID`。
-2. **话题与类型**：`ros2 topic list -t`、`ros2 topic info -v <topic>`；确认发布者/订阅者数量、消息类型、QoS 是否兼容（最常见根因：Reliability/Durability 不匹配，见 [QoS 简介](introduction/qos.md)）。
+2. **话题与类型**：`ros2 topic list -t`、`ros2 topic info -v <topic>`；确认发布者/订阅者数量、消息类型、QoS 是否兼容（最常见根因：Reliability/Durability 不匹配，见 [QoS 简介](../introduction/qos.md)）。
 3. **数据与频率**：`ros2 topic hz <topic>`、`ros2 topic delay <topic>`、`ros2 topic echo <topic> --once`；确认有没有数据、频率是否掉、时间戳是否合理。
 4. **坐标系**：`ros2 run tf2_tools view_frames`、`tf2_echo <parent> <child>`；确认 `map → odom → base_link → sensor` 没有断链，`frame_id` 与 `use_sim_time` 一致。
 5. **参数与生命周期**：`ros2 param list`、`ros2 param get <node> <param>`、`ros2 lifecycle get <node>`；确认 launch 参数真正传进去了、节点已 configure/activate。
@@ -410,7 +410,7 @@ docker run -it --rm --net=host microros/micro-ros-agent:jazzy udp4 --port 8888 -
 | --- | --- | --- |
 | ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html | 第 1–2 周主线，按顺序做；C++ 与 Python 两套都跑 |
 | ROS 2 Lyrical 文档 | https://docs.ros.org/en/lyrical/ | 了解最新 LTS 与迁移差异（当前基线仍是 Jazzy） |
-| 项目内 ROS / DDS / QoS 简介 | [ROS 简介](introduction/ros.md)、[DDS 简介](introduction/dds.md)、[QoS 简介](introduction/qos.md) | 第 1–3 周与 4.1 诊断清单配合看 |
+| 项目内 ROS / DDS / QoS 简介 | [ROS 简介](../introduction/ros.md)、[DDS 简介](../introduction/dds.md)、[QoS 简介](../introduction/qos.md) | 第 1–3 周与 4.1 诊断清单配合看 |
 | Python 官方教程 | https://docs.python.org/3/tutorial/ | 2.7 节 Python 基础语法与标准库 |
 | C++ 参考 | https://en.cppreference.com/ | 2.7 节 C++17 语言与标准库查漏 |
 | Nav2 官方文档 | https://docs.nav2.org/ | 第 4–5 周；先看 Jazzy Quickstart |

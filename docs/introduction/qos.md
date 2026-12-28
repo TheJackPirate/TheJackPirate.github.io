@@ -2,7 +2,7 @@
 
 > 用途：QoS（Quality of Service，服务质量）速查，讲清 DDS QoS 契约（RxO）、各策略含义/取值/适用范围、ROS 2 的 QoS 配置方式与排错方法。
 > 范围：以 DDS 1.4 的 QoS 策略和 ROS 2 Jazzy 的 `rclcpp::QoS` / `rclpy.qos.QoSProfile` 为主；不展开 DDS XML 配置细节。
-> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy（默认 RMW 为 Fast DDS），与 [DDS 简介](dds.md)、[ROS 简介](ros.md)、[学习路线](../learning-roadmap.md) 保持一致。
+> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy（默认 RMW 为 Fast DDS），与 [DDS 简介](dds.md)、[ROS 简介](ros.md)、[学习路线](../roadmap/learning-roadmap.md) 保持一致。
 
 ## 一、QoS 是什么
 
@@ -243,4 +243,4 @@ ros2 topic pub --once /chatter std_msgs/msg/String "{data: test}" \
 - ROS 2 不同中间件厂商（Jazzy）：<https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html>
 - Fast DDS 标准 QoS 策略：<https://fast-dds.docs.eprosima.com/en/latest/fastdds/dds_layer/core/policy/standardQosPolicies.html>
 - OMG DDS 规范目录：<https://www.omg.org/spec/category/omg-data-distribution-service/About-omg-data-distribution-service>
-- 相关站内文档：[DDS 简介](dds.md)、[ROS 简介](ros.md)、[学习路线](../learning-roadmap.md)、[第一周行动计划](../week1-plan.md)、[困难问题与排错记录](../troubleshooting-log.md)
+- 相关站内文档：[DDS 简介](dds.md)、[ROS 简介](ros.md)、[学习路线](../roadmap/learning-roadmap.md)、[第一周行动计划](../roadmap/week1-plan.md)、[困难问题与排错记录](../reference/troubleshooting-log.md)

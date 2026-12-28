@@ -2,7 +2,7 @@
 
 > 用途：DDS 入门与面试速查，讲清 DDS 标准、核心模型、主要特点、主流实现及其与 ROS 2 的关系。
 > 范围：以 DDS 1.4（DCPS）和 DDSI-RTPS 线协议为主，覆盖 ROS 2 生态中常见的实现；不展开 RTPS 报文逐字段格式。QoS 策略细节见 [QoS 简介](qos.md)。
-> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy（默认 RMW 为 Fast DDS），与 [ROS 简介](ros.md)、[学习路线](../learning-roadmap.md) 保持一致。
+> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy（默认 RMW 为 Fast DDS），与 [ROS 简介](ros.md)、[学习路线](../roadmap/learning-roadmap.md) 保持一致。
 
 ## 一、DDS 是什么
 
@@ -345,4 +345,4 @@ ROS 2 + DDS 通信排错顺序：
 - Micro XRCE-DDS 文档：<https://micro-xrce-dds.docs.eprosima.com/>
 - ROS 2 不同中间件厂商（Jazzy）：<https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html>
 - ROS 2 QoS 设置（Jazzy）：<https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html>
-- 相关站内文档：[ROS 简介](ros.md)、[QoS 简介](qos.md)、[学习路线](../learning-roadmap.md)、[第一周行动计划](../week1-plan.md)、[困难问题与排错记录](../troubleshooting-log.md)
+- 相关站内文档：[ROS 简介](ros.md)、[QoS 简介](qos.md)、[学习路线](../roadmap/learning-roadmap.md)、[第一周行动计划](../roadmap/week1-plan.md)、[困难问题与排错记录](../reference/troubleshooting-log.md)

@@ -1,7 +1,7 @@
 # 物理世界真机硬件方案与成本控制（2026-12）
 
-> 用途：[学习路线](learning-roadmap.md) 2.8 节的详细版，覆盖选型、BOM、预算、采购、接线、装配、软件接入与验收。
-> 关联：[学习路线](learning-roadmap.md)（第四章诊断/安全/Sim2Real）、[双系统与 WSL2 环境清单](env-setup-checklist.md)、[ROS 2 工程问题速查](ros2-problem-lookup.md)、[困难问题与排错记录](troubleshooting-log.md)。
+> 用途：[学习路线](../roadmap/learning-roadmap.md) 2.8 节的详细版，覆盖选型、BOM、预算、采购、接线、装配、软件接入与验收。
+> 关联：[学习路线](../roadmap/learning-roadmap.md)（第四章诊断/安全/Sim2Real）、[双系统与 WSL2 环境清单](env-setup-checklist.md)、[ROS 2 工程问题速查](../reference/ros2-problem-lookup.md)、[困难问题与排错记录](../reference/troubleshooting-log.md)。
 > 前提：已有 Ubuntu 24.04 + ROS 2 Jazzy 的台式机/笔记本；不需要 RTX。价格为 2026-12 估算，含运费/渠道浮动，下单前自行比价。
 
 ## 一、目标与原则
@@ -117,7 +117,7 @@ ESP32-S3（micro-ROS）↔ micro-ROS Agent（USB 串口或 UDP 8888）
 3. **采集**：遥操作采集 10–20 条抓取 episode（任务统一、相机固定、光照稳定）；检查图像/关节/动作时间戳对齐，无丢帧。
 4. **训练**：先用 ACT（`--policy.type=act`，显存约 2–6GB 起），数据量足够再考虑 SmolVLA（约 10–16GB 显存）；记录数据集版本、归一化配置、训练超参。
 5. **ROS 2 侧**：LeRobot 直接通过串口控制机械臂；ROS 2 集成可写一个 `so101_bridge` 节点发布 `/joint_states`、订阅 `/joint_trajectory` 或 `/policy_action`，并在前面加安全节点（限位/限速/超时/急停）；可选复用社区 SO-101 `ros2_control`/MoveIt 2 栈。
-6. **评估**：同任务真机跑 10 次，记录成功率、周期时间、失败模式；按 [学习路线](learning-roadmap.md) 4.4 节与 MuJoCo 同任务对比。
+6. **评估**：同任务真机跑 10 次，记录成功率、周期时间、失败模式；按 [学习路线](../roadmap/learning-roadmap.md) 4.4 节与 MuJoCo 同任务对比。
 
 ### B.3 验收清单
 
