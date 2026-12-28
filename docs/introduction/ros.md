@@ -1,7 +1,7 @@
 # ROS 简介：主要特点与 ROS 1 / ROS 2 的区别
 
 > 用途：ROS 入门与面试速查，讲清 ROS 是什么、有哪些核心特点，以及 ROS 1 与 ROS 2 的关键差异。
-> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic（与 [学习路线](learning-roadmap.md) 一致）。
+> 环境基线：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic（与 [学习路线](../learning-roadmap.md) 一致）。
 > 对照对象：ROS 1 以最后一个发行版 Noetic 为代表（已 EOL），ROS 2 以当前基线 Jazzy 为代表；除特别注明外，命令均按 ROS 2 Jazzy 书写。
 
 ## 一、ROS 是什么
@@ -27,7 +27,7 @@ ROS 不负责实时调度，也不直接替代底层控制器或硬件驱动；�
 | ROS 2 Kilted Kaiju | 2025-05 | 2026-11（EOL） | Ubuntu 24.04 | 非 LTS，不选 |
 | ROS 2 Lyrical Luth | 2026-05 | 2031-05 | Ubuntu 26.04（Tier 1） | 最新 LTS，后续迁移目标 |
 
-> 本项目当前使用 Ubuntu 24.04 + ROS 2 Jazzy，选型理由与升级节奏见 [学习路线](learning-roadmap.md) 2.1 节。表中 Humble、Jazzy、Lyrical 为 LTS，Kilted 为非 LTS。
+> 本项目当前使用 Ubuntu 24.04 + ROS 2 Jazzy，选型理由与升级节奏见 [学习路线](../learning-roadmap.md) 2.1 节。表中 Humble、Jazzy、Lyrical 为 LTS，Kilted 为非 LTS。
 
 ## 二、ROS 的主要特点
 
@@ -60,7 +60,7 @@ ROS 以**功能包（Package）**为组织单元，包内放节点、接口、�
 - 仿真：Gazebo Harmonic（`ros_gz`）
 - 嵌入式与真机：micro-ROS、各类传感器和电机驱动
 
-这套分层让应用开发者把精力放在**系统集成与调参排错**，而不是重写驱动和基础算法，对应 [学习路线](learning-roadmap.md) 中“工程/部署线”的能力定位。
+这套分层让应用开发者把精力放在**系统集成与调参排错**，而不是重写驱动和基础算法，对应 [学习路线](../learning-roadmap.md) 中“工程/部署线”的能力定位。
 
 ### 2.5 完整的工具链与可观测性
 
@@ -163,7 +163,7 @@ ROS 2：
 | 启动文件 | `roslaunch` + XML `.launch` | `ros2 launch` + Python `.launch.py`（也支持 XML/YAML） |
 | 可执行入口 | `add_executable`、`catkin_install_python` 等 | C++：`ament_target_dependencies` + `install(TARGETS ...)`；Python：`setup.py` 的 `console_scripts` |
 
-> 构建备忘：照搬 ROS 1 教程里的 `catkin_make`、`devel/setup.bash` 会导致“找不到包”；Python 包还要在 `setup.py` 里配置 `data_files` 安装 launch 文件，相关坑见 [困难问题与排错记录](troubleshooting-log.md)。
+> 构建备忘：照搬 ROS 1 教程里的 `catkin_make`、`devel/setup.bash` 会导致“找不到包”；Python 包还要在 `setup.py` 里配置 `data_files` 安装 launch 文件，相关坑见 [困难问题与排错记录](../troubleshooting-log.md)。
 
 ### 3.5 实时性、安全与部署
 
@@ -239,4 +239,4 @@ ROS 2：
 - ROS 2 官方文档（Jazzy）：<https://docs.ros.org/en/jazzy/>
 - ROS 2 发行版时间表 REP 2000：<https://ros.org/reps/rep-2000.html>
 - ROS 1 Noetic EOL 公告：<https://www.ros.org/blog/noetic-eol/>
-- 相关站内文档：[学习路线](learning-roadmap.md)、[第一周行动计划](week1-plan.md)、[双系统与 WSL2 环境清单](env-setup-checklist.md)、[困难问题与排错记录](troubleshooting-log.md)
+- 相关站内文档：[学习路线](../learning-roadmap.md)、[第一周行动计划](../week1-plan.md)、[双系统与 WSL2 环境清单](../env-setup-checklist.md)、[困难问题与排错记录](../troubleshooting-log.md)
