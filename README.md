@@ -8,6 +8,7 @@
 - [第一周行动计划（2026-12-28 至 2027-01-03）](docs/week1-plan.md)
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](docs/week1-execution.md)
 - [双系统与 WSL2 开发环境安装清单](docs/env-setup-checklist.md)
+- [困难问题与排错记录（VPN、架构选错、Chrome 中文）](docs/troubleshooting-log.md)
 - [文档修订与检查记录](docs/review-notes.md)
 
 > 发布须知：GitHub Pages 的 Source 已设为 `main` 分支的 `/docs` 目录，站点首页是 `docs/index.md`。仓库根目录的 `README.md` 只用于 GitHub 仓库首页展示，不参与 Pages 构建；新增文档放进 `docs/` 并在 `docs/index.md` 里加链接。

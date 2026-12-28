@@ -12,6 +12,7 @@ title: ROS 2 学习路线与第一周计划
 - [第一周行动计划（2026-12-28 至 2027-01-03）](week1-plan.md)
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](week1-execution.md)
 - [双系统与 WSL2 开发环境安装清单](env-setup-checklist.md)
+- [困难问题与排错记录（VPN、架构选错、Chrome 中文）](troubleshooting-log.md)
 - [文档修订与检查记录](review-notes.md)
 
 ## 环境基线
