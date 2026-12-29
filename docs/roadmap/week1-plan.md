@@ -123,9 +123,9 @@ ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
 ```python
 from __future__ import annotations
 
+from geometry_msgs.msg import Twist
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import Twist
 
 
 class CircleDriver(Node):

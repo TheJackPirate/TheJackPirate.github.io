@@ -8,9 +8,9 @@
 ```python
 from __future__ import annotations
 
+from geometry_msgs.msg import Twist
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import Twist
 
 
 class CircleDriver(Node):
