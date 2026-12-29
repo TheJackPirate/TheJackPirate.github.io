@@ -3,7 +3,38 @@
 > 来源：[第一周行动计划](../roadmap/week1-plan.md) Day 2 的 `ros2_learning/circle_driver.py` 示例。
 > 用途：作为 Python 工程基线练习的参考，集中解释这个 ROS 2 节点用到的 Python 语法。
 
-## 一、代码
+## 一、文件位置与目录层级
+
+文档中的 `ros2_learning/circle_driver.py` 是**相对 ROS 包根目录**的简写，完整路径为 `~/ros2_learning/src/ros2_learning/ros2_learning/circle_driver.py`，不是 `~/ros2_learning/circle_driver.py`，也不是 `~/ros2_learning/ros2_learning/`。
+
+```text
+~/ros2_learning/                          # 工作空间根目录（colcon build 在这里执行）
+└── src/
+    └── ros2_learning/                    # ROS 2 包根目录
+        ├── package.xml
+        ├── setup.py                      # 注册 console_scripts 入口
+        ├── resource/ros2_learning
+        ├── test/
+        │   ├── test_circle_driver.py     # Day 2 的 pytest 用例放这里
+        │   ├── test_copyright.py
+        │   ├── test_flake8.py
+        │   └── test_pep257.py
+        └── ros2_learning/                # Python 模块目录
+            ├── __init__.py
+            └── circle_driver.py          # 文档中的 ros2_learning/circle_driver.py 指这里
+```
+
+| 层级 | 路径 | 作用 |
+| --- | --- | --- |
+| 工作空间 | `~/ros2_learning/` | `colcon build` 在这里执行，生成 `build/`、`install/`、`log/` |
+| 包根目录 | `~/ros2_learning/src/ros2_learning/` | 定义 ROS 2 包元数据、构建配置和测试目录 |
+| Python 模块目录 | `~/ros2_learning/src/ros2_learning/ros2_learning/` | 存放节点模块，与 `__init__.py` 同级 |
+
+- `setup.py` 的 `console_scripts` 写 `circle_driver = ros2_learning.circle_driver:main`，冒号前是**模块路径** `ros2_learning.circle_driver`，对应模块目录下的 `circle_driver.py`。
+- 放错位置（如工作空间根目录）时，`colcon build` 不会把它打进 Python 包，`ros2 run` 也找不到。
+- 单独运行测试前可先 `pytest -q`，再 `colcon build --symlink-install && source install/setup.bash`，用 `ros2 run ros2_learning circle_driver` 验证。
+
+## 二、代码
 
 ```python
 from __future__ import annotations
@@ -39,7 +70,7 @@ def main(args: list[str] | None = None) -> None:
         rclpy.shutdown()
 ```
 
-## 二、语法说明
+## 三、语法说明
 
 ### 1. 导入与注解
 
@@ -76,7 +107,7 @@ def main(args: list[str] | None = None) -> None:
 - 代码依赖 `rclpy`、`Node`、`Twist` 的导入；`self.pub` 在 `__init__` 中创建，`tick` 中直接使用同一实例属性。
 - `2.0`、`1.0` 是浮点字面量；`0.1`、`10` 分别传给定时周期和队列深度。
 
-## 三、易错点
+## 四、易错点
 
 - `self.create_timer(0.1, self.tick)` 写成 `self.tick()` 会立刻执行一次，并把 `None` 传给定时器，运行时报错。
 - 继承 `Node` 后忘了 `super().__init__('circle_driver')`，`create_publisher` 等父类方法无法工作。
