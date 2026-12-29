@@ -550,6 +550,13 @@
   ```bash
   [ -f ~/ros2_learning/install/setup.bash ] && source ~/ros2_learning/install/setup.bash
   ```
+  **`.bashrc` 自动加载与 `source` / `colcon build` 的区别**：
+  - `.bashrc` 只在**新开交互式终端**时执行一次；刚加过 `.bashrc` 的已有终端要 `source ~/.bashrc` 或新开终端。
+  - `source install/setup.bash` 只设置 `PATH`、`PYTHONPATH`、`AMENT_PREFIX_PATH` 等环境变量，不会编译代码，也不会生成新节点入口。
+  - 修改已有 `.py` 文件：`--symlink-install` 下安装路径指向源码，保存后重新 `ros2 run` 即生效，一般不用重新 build。
+  - 新增 Python 节点、在 `setup.py` 增加 `console_scripts`，或修改 `package.xml` / `data_files` 后：必须重新 `colcon build --symlink-install`，再 `source install/setup.bash`（或新开终端）；只 source 不会让 `ros2 run` 找到新可执行文件。
+  - `bash -c` 脚本、IDE 任务、systemd 等非交互式场景不读 `~/.bashrc`，需要在命令里显式 source `/opt/ros/jazzy/setup.bash` 与工作空间 `install/setup.bash`。
+  - 当前终端出现“改了代码但行为没变”或“找不到新节点”时，按顺序检查：是否在 `~/ros2_learning` 重新 build、当前终端是否已 source、是否误在非交互式 shell 中运行。
 - [ ] 每天结束 `git add`（具体文件）→ `git commit` → `git push`；换机器 `git pull`。切换后先确认 `git status` 干净，避免双端同时改同一工作树。
 - [ ] Python 虚拟环境约定（非 ROS 依赖才用 venv，避免污染系统 Python）：
   ```bash
