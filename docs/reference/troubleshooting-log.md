@@ -8,7 +8,6 @@
 | 编号 | 日期 | 问题 | 环境 |
 | --- | --- | --- | --- |
 | T-001 | 2026-12-27 | Ubuntu 双系统无法使用 Windows 版 VPN | 台式机 Ubuntu 24.04 双系统 |
-| T-002 | 2026-12-27 | 安装 Clash Verge Rev 报 `:arm64` 依赖不可安装 | 台式机 Ubuntu 24.04 双系统 |
 
 ## T-001 Ubuntu 双系统无法使用 Windows 版 VPN
 
@@ -39,26 +38,3 @@ curl -x http://127.0.0.1:7897 -I --max-time 10 https://www.google.com   # 手动
 第一条超时、第二条成功 → Clash 正常，问题在系统代理开关或 Chrome 未跟随系统代理（`chrome://settings/system` 检查，并彻底退出 Chrome 再开）。
 
 **备注**：订阅链接等同账号密码，不要发到公开场合或提交进仓库。导入报 `client error(Connect)` 时，改用「订阅链接配置」方式并勾选“允许无效证书”重试。
-
-## T-002 安装 Clash Verge Rev 报 `:arm64` 依赖不可安装
-
-**现象**：执行 `sudo apt install ./Clash.Verge_2.6.0_arm64.deb` 失败：
-
-```text
-clash-verge:arm64 : Depends: libayatana-appindicator3-1:arm64 but it is not installable
-                    Depends: libwebkit2gtk-4.1-0:arm64 but it is not installable
-                    Depends: libgtk-3-0:arm64 but it is not installable
-E: Unable to correct problems, you have held broken packages.
-```
-
-**根因**：下载的是 ARM 架构包（`arm64`），机器是 x86_64（`amd64`），apt 源里没有 arm64 包索引，依赖自然无法满足。
-
-**解决**：
-
-```bash
-uname -m                          # 确认架构：x86_64 → 用 amd64 包；aarch64 → 才用 arm64 包
-sudo dpkg --remove clash-verge:arm64   # 清理装了一半的 arm64 包（删不掉改用 --purge）
-sudo apt install "./Clash.Verge_2.6.0_amd64.deb"   # 路径含空格，必须加引号
-```
-
-**教训**：下载 .deb 前先 `uname -m`（或 `dpkg --print-architecture`）确认架构，文件名结尾是 `_amd64.deb` 还是 `_arm64.deb` 要看清楚。
