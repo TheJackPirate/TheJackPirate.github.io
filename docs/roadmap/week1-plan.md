@@ -66,6 +66,8 @@ git remote add origin git@github.com:<账号名>/ros2-learning.git
 
 **上午（3h）：Turtlesim Topic / Service**
 
+**步骤 1：启动 turtlesim，熟悉话题与服务**
+
 ```bash
 ros2 run turtlesim turtlesim_node
 ros2 topic list                        # 应有 /turtle1/cmd_vel、/turtle1/pose
@@ -75,6 +77,8 @@ ros2 service list        # /spawn、/kill、/reset、/turtle1/set_pen 等
 ros2 service call /reset std_srvs/srv/Empty
 ```
 
+**步骤 2：手动发布速度**
+
 - 手动发一条速度指令观察海龟移动（`Twist` 三个字段含义：`linear.x` 前进速度、`angular.z` 角速度）：
 
 ```bash
@@ -82,7 +86,7 @@ ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 2.0}, angular: {z: 1.0}}"
 ```
 
-**文件位置与目录层级**
+**步骤 3：确认文件位置与目录层级**
 
 `ros2_learning/circle_driver.py` 是**相对 ROS 包根目录**的简写，完整路径为 `~/ros2_learning/src/ros2_learning/ros2_learning/circle_driver.py`，不是 `~/ros2_learning/circle_driver.py`，也不是 `~/ros2_learning/ros2_learning/`。
 
@@ -111,9 +115,10 @@ ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
 
 - `setup.py` 的 `console_scripts` 写 `circle_driver = ros2_learning.circle_driver:main`，冒号前是**模块路径** `ros2_learning.circle_driver`，对应模块目录下的 `circle_driver.py`。
 - 放错位置（如工作空间根目录）时，`colcon build` 不会把它打进 Python 包，`ros2 run` 也找不到。
-- 写完后先 `pytest -q`，再 `colcon build --symlink-install && source install/setup.bash`，用 `ros2 run ros2_learning circle_driver` 验证。
 
-- 写 `ros2_learning/circle_driver.py`（10Hz 持续发布，避免海龟 1 秒无指令自动停下；顺手补上类型标注与 `logging`）：
+**步骤 4：编写节点 `ros2_learning/circle_driver.py`**
+
+10Hz 持续发布，避免海龟 1 秒无指令自动停下；已含类型标注与 `logging`：
 
 ```python
 from __future__ import annotations
@@ -146,12 +151,48 @@ def main(args: list[str] | None = None) -> None:
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 ```
 
-- 在 `setup.py` 的 `console_scripts` 注册 `circle_driver = ros2_learning.circle_driver:main`，`colcon build --symlink-install`，`source install/setup.bash`，`ros2 run ros2_learning circle_driver`。圆半径 = v/ω = 2 m，周期 2π/ω ≈ 6.3 s，画布宽约 11 m，能完整闭合。
+**步骤 5：在 `setup.py` 注册入口**
+
+在 `entry_points` 的 `console_scripts` 中加入下面一行；注意**字符串引号和结尾逗号**：
+
+```python
+    entry_points={
+        'console_scripts': [
+            'circle_driver = ros2_learning.circle_driver:main',
+        ],
+    },
+```
+
+**步骤 6：构建并运行**
+
+```bash
+cd ~/ros2_learning
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+ros2 run ros2_learning circle_driver
+```
+
+- 圆半径 = v/ω = 2 m，周期 2π/ω ≈ 6.3 s，画布宽约 11 m，能完整闭合。
+- 每开一个新终端都要先 `source install/setup.bash`，否则 `ros2 run` 可能找不到包；用 `ros2 pkg executables ros2_learning` 确认入口已注册。
 - 理解三件事：`linear.x` 与 `angular.z` 的单位、为什么 10Hz、`colcon build` 后为什么要 `source install/setup.bash`。
-- **Python 练习（30 分钟）**：写 `test/test_circle_driver.py`，用 `monkeypatch` 替换 `node.pub.publish` 后调用一次 `node.tick()`，断言 `linear.x == 2.0` 且 `angular.z == 1.0`；`pytest -q` 本地通过后，再跑 `colcon test --packages-select ros2_learning` 看它被 colcon 收集。
+
+**步骤 7：常见报错对照**
+
+| 现象 | 根因 | 解决 |
+| --- | --- | --- |
+| `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` | `setup.py` 的 `console_scripts` 条目没加引号 | 写成 `'circle_driver = ros2_learning.circle_driver:main'`，保留结尾逗号 |
+| `colcon: error: argument verb_name: invalid choice: 'bulid'` | 子命令拼错 | 改为 `colcon build --symlink-install` |
+| `Package 'ros2_learning' not found` 或 `ros2 run` 找不到可执行文件 | 当前终端未 source，或入口未注册 | 执行 `source install/setup.bash`，再用 `ros2 pkg executables ros2_learning` 检查 |
+| 节点文件放在 `~/ros2_learning/` 根目录 | 不在 Python 模块目录，`colcon build` 不会打包 | 移到 `~/ros2_learning/src/ros2_learning/ros2_learning/` |
+| `Ctrl+C` 退出报 `failed to shutdown: rcl_shutdown already called` | 信号已触发一次 shutdown，`finally` 又调用 `rclpy.shutdown()` | 改用 `rclpy.try_shutdown()` |
+
+**步骤 8：Python 练习（30 分钟）**
+
+写 `test/test_circle_driver.py`，用 `monkeypatch` 替换 `node.pub.publish` 后调用一次 `node.tick()`，断言 `linear.x == 2.0` 且 `angular.z == 1.0`；`pytest -q` 本地通过后，再跑 `colcon test --packages-select ros2_learning` 看它被 colcon 收集。
 
 **下午（1.5h）：宇树招股书速览**
 
@@ -283,9 +324,7 @@ data_files=[
 ]
 ```
 
-> 上面是 `ros2 pkg create --build-type ament_python` 生成的默认两行加第三行；第三行是新加的，并在文件顶部加 `from glob import glob`。同时在 `package.xml` 中补 `<exec_depend>launch</exec_depend>` 与 `<exec_depend>launch_ros</exec_depend>`。
-
-> 说明：`ros2 pkg create --build-type ament_python` 生成的 `setup.py` 默认已包含前两行，只需补 `launch` 这一行（并在文件顶部 `from glob import glob`）。同时在 `package.xml` 中补 `<exec_depend>launch</exec_depend>` 与 `<exec_depend>launch_ros</exec_depend>`。
+> `ros2 pkg create --build-type ament_python` 生成的 `setup.py` 默认已包含前两行，只需补 `launch` 这一行（并在文件顶部加 `from glob import glob`）；同时在 `package.xml` 中补 `<exec_depend>launch</exec_depend>` 与 `<exec_depend>launch_ros</exec_depend>`。
 
 - `colcon build --symlink-install && source install/setup.bash && ros2 launch ros2_learning bringup_turtle.launch.py`。
 - 验收：`ros2 node list` 同时出现 `/turtlesim` 与 `/rotate_client`；海龟旋转完成、客户端打印 `delta` 后退出，`turtlesim` 仍在运行（`Ctrl+C` 结束）。

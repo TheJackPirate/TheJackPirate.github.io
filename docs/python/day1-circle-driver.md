@@ -36,7 +36,7 @@ def main(args: list[str] | None = None) -> None:
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 ```
 
 ## 二、语法说明
@@ -68,7 +68,7 @@ def main(args: list[str] | None = None) -> None:
 - `try` / `except KeyboardInterrupt:` / `finally:`：
   - `KeyboardInterrupt` 是终端 `Ctrl+C` 触发的异常；
   - `pass` 是空语句占位，表示捕获后什么也不做；
-  - `finally` 无论是否发生异常都会执行，用来保证清理节点并调用 `rclpy.shutdown()`。
+  - `finally` 无论是否发生异常都会执行，用来保证清理节点并调用 `rclpy.try_shutdown()`（已 shutdown 时不会重复报错）。
 
 ### 4. 补充
 
