@@ -48,7 +48,7 @@ git remote add origin git@github.com:<账号名>/ros2-learning.git
 
 **下午（2h）：博客发布**
 
-- 在博客仓库 Settings → Pages 开启站点：Source 选 `Deploy from a branch`，Branch 选 `main` / `/(root)`；根目录 `README.md` 即站点首页。
+- 在博客仓库 Settings → Pages 开启站点：Source 选 `Deploy from a branch`，Branch 选 `main` / `/docs`；站点首页是 `docs/index.md`。
 - 发布第一篇开篇帖《从后端开发到 ROS 2 工程部署：10 周学习路线》，内容把学习路线文档的“定位与能力策略”和“第一周目标”改写成博客口吻；文末放仓库链接。
 - 发布细则：GitHub Pages 的 Jekyll 只会把带 YAML front matter 的 Markdown 渲染成网页（`README.md` 默认作为站点首页）；每篇博客文件开头加 `---` + `title`/`date` 等字段，文件名用英文（如 `2026-12-28-week1-plan.md`），在 README 里做索引。
 
