@@ -82,6 +82,37 @@ ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 2.0}, angular: {z: 1.0}}"
 ```
 
+**文件位置与目录层级**
+
+`ros2_learning/circle_driver.py` 是**相对 ROS 包根目录**的简写，完整路径为 `~/ros2_learning/src/ros2_learning/ros2_learning/circle_driver.py`，不是 `~/ros2_learning/circle_driver.py`，也不是 `~/ros2_learning/ros2_learning/`。
+
+```text
+~/ros2_learning/                          # 工作空间根目录（colcon build 在这里执行）
+└── src/
+    └── ros2_learning/                    # ROS 2 包根目录
+        ├── package.xml
+        ├── setup.py                      # 注册 console_scripts 入口
+        ├── resource/ros2_learning
+        ├── test/
+        │   ├── test_circle_driver.py     # 本日 pytest 用例放这里
+        │   ├── test_copyright.py
+        │   ├── test_flake8.py
+        │   └── test_pep257.py
+        └── ros2_learning/                # Python 模块目录
+            ├── __init__.py
+            └── circle_driver.py          # 本日要写的节点
+```
+
+| 层级 | 路径 | 作用 |
+| --- | --- | --- |
+| 工作空间 | `~/ros2_learning/` | `colcon build` 在这里执行，生成 `build/`、`install/`、`log/` |
+| 包根目录 | `~/ros2_learning/src/ros2_learning/` | 定义 ROS 2 包元数据、构建配置和测试目录 |
+| Python 模块目录 | `~/ros2_learning/src/ros2_learning/ros2_learning/` | 存放节点模块，与 `__init__.py` 同级 |
+
+- `setup.py` 的 `console_scripts` 写 `circle_driver = ros2_learning.circle_driver:main`，冒号前是**模块路径** `ros2_learning.circle_driver`，对应模块目录下的 `circle_driver.py`。
+- 放错位置（如工作空间根目录）时，`colcon build` 不会把它打进 Python 包，`ros2 run` 也找不到。
+- 写完后先 `pytest -q`，再 `colcon build --symlink-install && source install/setup.bash`，用 `ros2 run ros2_learning circle_driver` 验证。
+
 - 写 `ros2_learning/circle_driver.py`（10Hz 持续发布，避免海龟 1 秒无指令自动停下；顺手补上类型标注与 `logging`）：
 
 ```python
