@@ -184,8 +184,6 @@ ros2 run ros2_learning circle_driver
 
 | 现象 | 根因 | 解决 |
 | --- | --- | --- |
-| `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` | `setup.py` 的 `console_scripts` 条目没加引号 | 写成 `'circle_driver = ros2_learning.circle_driver:main'`，保留结尾逗号 |
-| `colcon: error: argument verb_name: invalid choice: 'bulid'` | 子命令拼错 | 改为 `colcon build --symlink-install` |
 | `Package 'ros2_learning' not found` 或 `ros2 run` 找不到可执行文件 | 当前终端未 source，或入口未注册 | 执行 `source install/setup.bash`，再用 `ros2 pkg executables ros2_learning` 检查 |
 | 节点文件放在 `~/ros2_learning/` 根目录 | 不在 Python 模块目录，`colcon build` 不会打包 | 移到 `~/ros2_learning/src/ros2_learning/ros2_learning/` |
 | `Ctrl+C` 退出报 `failed to shutdown: rcl_shutdown already called` | 信号已触发一次 shutdown，`finally` 又调用 `rclpy.shutdown()` | 改用 `rclpy.try_shutdown()` |
