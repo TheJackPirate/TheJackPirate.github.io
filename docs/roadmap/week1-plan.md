@@ -71,7 +71,7 @@ ros2 run turtlesim turtlesim_node
 ros2 topic list                        # 应有 /turtle1/cmd_vel、/turtle1/pose
 ros2 topic info /turtle1/cmd_vel -v    # Jazzy 下类型是 geometry_msgs/msg/Twist
 ros2 topic echo /turtle1/pose --once
-ros2 service list | grep turtle        # /spawn、/kill、/reset、/turtle1/set_pen 等
+ros2 service list        # /spawn、/kill、/reset、/turtle1/set_pen 等
 ros2 service call /reset std_srvs/srv/Empty
 ```
 
