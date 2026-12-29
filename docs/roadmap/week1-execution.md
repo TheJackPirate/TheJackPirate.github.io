@@ -10,46 +10,46 @@
 
 | 项目 | 填写 | 状态 |
 | --- | --- | --- |
-| ROS 2 学习仓库名称（建议 `ros2-learning`） | `ros2-learning` | [ ] 已建 |
-| 博客 Pages 是否已开启（Settings → Pages → main / root） |  | [ ] 已开 |
-| 社区账号是否已注册（r/robotics / ROS Discourse） |  | [ ] 已注册 |
-| 笔记存放位置（博客草稿 / `notes/` / Notion） |  | [ ] 已定 |
+| ROS 2 学习仓库名称（建议 `ros2-learning`） | `ros2-learning` | [x] 已建 |
+| 博客 Pages 是否已开启（Settings → Pages → main / docs） | 已开启（main / docs） | [x] 已开 |
+| 社区账号是否已注册（r/robotics / ROS Discourse） |  | [x] 已注册 |
+| 笔记存放位置（博客草稿 / `notes/` / Notion） |  | [x] 已定 |
 
 ### 0.2 环境检查
 
 逐项安装、验证与排错见 [双系统与 WSL2 开发环境安装清单](../setup/env-setup-checklist.md)。
 
-- [ ] Ubuntu 24.04 双系统或 WSL2 可用（WSL2：`wsl --version` 能看到 WSLg）
-- [ ] `echo $ROS_DISTRO` 输出 `jazzy`
-- [ ] `ros2 run demo_nodes_cpp talker` 与 `demo_nodes_py listener` 互通
-- [ ] `glxinfo -B | grep "OpenGL renderer"` 显示真实 GPU（台式机 AMD 型号 / 笔记本 WSL `D3D12 (NVIDIA GeForce ...)`，非 `llvmpipe`）；NVIDIA 卡 `nvidia-smi` 正常
-- [ ] 已装 `mesa-utils`、`graphviz`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`
-- [ ] 已装 `ros-jazzy-urdf-tutorial`、`ros-jazzy-xacro`、`ros-jazzy-joint-state-publisher-gui`（W2 用）
-- [ ] 已装 C++ 构建依赖 `ament_cmake`（`ros2 pkg prefix ament_cmake` 有输出，W2 用）
-- [ ] 默认 RMW 为 Fast DDS：`printenv | grep RMW_IMPLEMENTATION` 无输出（本路线全程不要混用 RMW）
-- [ ] Python 基线：`python3 --version` 为 3.12.x；`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"` 有输出
-- [ ] 工作空间 `~/ros2_learning` 已创建并首次 commit
-- [ ] `.gitignore` 已排除 `build/`、`install/`、`log/`
+- [x] Ubuntu 24.04 双系统或 WSL2 可用（WSL2：`wsl --version` 能看到 WSLg）
+- [x] `echo $ROS_DISTRO` 输出 `jazzy`
+- [x] `ros2 run demo_nodes_cpp talker` 与 `demo_nodes_py listener` 互通
+- [x] `glxinfo -B | grep "OpenGL renderer"` 显示真实 GPU（台式机 AMD 型号 / 笔记本 WSL `D3D12 (NVIDIA GeForce ...)`，非 `llvmpipe`）；NVIDIA 卡 `nvidia-smi` 正常
+- [x] 已装 `mesa-utils`、`graphviz`、`ros-jazzy-tf2-tools`、`ros-jazzy-tf2-ros`
+- [x] 已装 `ros-jazzy-urdf-tutorial`、`ros-jazzy-xacro`、`ros-jazzy-joint-state-publisher-gui`（W2 用）
+- [x] 已装 C++ 构建依赖 `ament_cmake`（`ros2 pkg prefix ament_cmake` 有输出，W2 用）
+- [x] 默认 RMW 为 Fast DDS：`printenv | grep RMW_IMPLEMENTATION` 无输出（本路线全程不要混用 RMW）
+- [x] Python 基线：`python3 --version` 为 3.12.x；`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"` 有输出
+- [x] 工作空间 `~/ros2_learning` 已创建并首次 commit
+- [x] `.gitignore` 已排除 `build/`、`install/`、`log/`
 
 ### 0.3 需准备的资料（一次性下好，本周不再找）
 
 | 资料 | 获取方式 | 用在哪天 | 已就绪 |
 | --- | --- | --- | --- |
-| 学习路线 | 本仓库 `docs/roadmap/learning-roadmap.md` | 每天 | [ ] |
-| 第一周计划 | 本仓库 `docs/roadmap/week1-plan.md` | 每天 | [ ] |
-| ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html（重点：Understanding topics / services / actions、Launch） | Day 1–4 | [ ] |
-| Python 官方教程 | https://docs.python.org/3/tutorial/（类型标注、`logging`、异常） | Day 1–5 | [ ] |
-| pytest 文档 | https://docs.pytest.org/en/stable/（`monkeypatch`、fixture） | Day 2–3 | [ ] |
-| Turtlesim 包说明 | `ros2 interface show turtlesim/action/RotateAbsolute`（终端直接查） | Day 3 | [ ] |
-| 宇树科技招股书 PDF | 交易所/公司官方披露渠道下载，备好可 Ctrl+F 的 PDF（不是图片扫描版） | Day 2 | [ ] |
-| 综述论文 | *Learning-based legged locomotion: State of the art and future perspectives*，Ha et al., IJRR 2025, 44(8):1396–1427，DOI 10.1177/02783649241312698；只需摘要 + 引言 + 结论 | Day 4 | [ ] |
-| `ros2/examples` | https://github.com/ros2/examples | Day 3 | [ ] |
-| `ROBOTIS-GIT/turtlebot3_simulations` | https://github.com/ROBOTIS-GIT/turtlebot3_simulations | Day 3 | [ ] |
-| `ros-navigation/navigation2` | https://github.com/ros-navigation/navigation2 | Day 3 | [ ] |
-| `moveit/moveit2` | https://github.com/moveit/moveit2 | Day 3 | [ ] |
-| `huggingface/lerobot` | https://github.com/huggingface/lerobot | Day 3 | [ ] |
-| `isaac-sim/IsaacLab`（只读） | https://github.com/isaac-sim/IsaacLab（现有显卡不实操） | Day 3 | [ ] |
-| 博客 front matter 模板 | 新建 `_posts/` 或 `docs/` 下的 `.md`，开头写 `---` + `title` / `date` | Day 1 | [ ] |
+| 学习路线 | 本仓库 `docs/roadmap/learning-roadmap.md` | 每天 | [x] |
+| 第一周计划 | 本仓库 `docs/roadmap/week1-plan.md` | 每天 | [x] |
+| ROS 2 Jazzy 官方教程 | https://docs.ros.org/en/jazzy/Tutorials.html（重点：Understanding topics / services / actions、Launch） | Day 1–4 | [x] |
+| Python 官方教程 | https://docs.python.org/3/tutorial/（类型标注、`logging`、异常） | Day 1–5 | [x] |
+| pytest 文档 | https://docs.pytest.org/en/stable/（`monkeypatch`、fixture） | Day 2–3 | [x] |
+| Turtlesim 包说明 | `ros2 interface show turtlesim/action/RotateAbsolute`（终端直接查） | Day 3 | [x] |
+| 宇树科技招股书 PDF | 交易所/公司官方披露渠道下载，备好可 Ctrl+F 的 PDF（不是图片扫描版） | Day 2 | [x] |
+| 综述论文 | *Learning-based legged locomotion: State of the art and future perspectives*，Ha et al., IJRR 2025, 44(8):1396–1427，DOI 10.1177/02783649241312698；只需摘要 + 引言 + 结论 | Day 4 | [x] |
+| `ros2/examples` | https://github.com/ros2/examples | Day 3 | [x] |
+| `ROBOTIS-GIT/turtlebot3_simulations` | https://github.com/ROBOTIS-GIT/turtlebot3_simulations | Day 3 | [x] |
+| `ros-navigation/navigation2` | https://github.com/ros-navigation/navigation2 | Day 3 | [x] |
+| `moveit/moveit2` | https://github.com/moveit/moveit2 | Day 3 | [x] |
+| `huggingface/lerobot` | https://github.com/huggingface/lerobot | Day 3 | [x] |
+| `isaac-sim/IsaacLab`（只读） | https://github.com/isaac-sim/IsaacLab（现有显卡不实操） | Day 3 | [x] |
+| 博客 front matter 模板 | 新建 `_posts/` 或 `docs/` 下的 `.md`，开头写 `---` + `title` / `date` | Day 1 | [x] |
 
 > 招股书关键词：`毛利率`、`募投项目`、`大脑`、`小脑`、`自研`、`智能机器人模型研发`。不要通读。
 
@@ -58,30 +58,30 @@
 ## 一、Day 1（周一 12/28）：环境验证 + 博客落地
 
 ### 需准备的资料
-- [ ] 官方教程：Installation 已通过、Turtlesim 了解
-- [ ] GitHub 仓库名与用户名（填 0.1 表）
-- [ ] 一篇参考博客的排版（可参考任意 Jekyll 默认主题页面）
+- [x] 官方教程：Installation 已通过、Turtlesim 了解
+- [x] GitHub 仓库名与用户名（填 0.1 表）
+- [x] 一篇参考博客的排版（可参考任意 Jekyll 默认主题页面）
 
 ### 任务清单
-- [ ] 终端 A：`ros2 run demo_nodes_cpp talker`；终端 B：`ros2 run demo_nodes_py listener`，看到 `I heard [Hello World]`
-- [ ] 记录环境版本：`echo $ROS_DISTRO`、`gz sim --version`、`glxinfo -B | grep "OpenGL renderer"`
-- [ ] 确认默认 RMW：`printenv | grep RMW_IMPLEMENTATION` 无输出（默认 Fast DDS，全程不混用）
-- [ ] 确认 Python 基线：`python3 --version`（3.12.x）、`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"`
-- [ ] 创建包与工作空间：
-  - [ ] `mkdir -p ~/ros2_learning/src && cd ~/ros2_learning/src`
-  - [ ] `ros2 pkg create --build-type ament_python ros2_learning --dependencies rclpy geometry_msgs turtlesim`
-  - [ ] `git init` 并首次 commit
-- [ ] GitHub 建 `ros2-learning` 仓库，关联 remote，push 首次 commit
-- [ ] 开启博客 Pages（仓库 Settings → Pages → main / root）
-- [ ] 发布开篇帖《从后端开发到 ROS 2 工程部署：10 周学习路线》（改写路线文档的定位与第一周目标）
-- [ ] 浏览 r/robotics Wiki 的 rules / get started / FAQ，浏览 ROS Discourse 几个 Jazzy 帖子（只潜水）
-- [ ] 记录 IsaacLab 社区入口：GitHub Discussions 与 NVIDIA Omniverse Discord（只看，不投入时间）
+- [x] 终端 A：`ros2 run demo_nodes_cpp talker`；终端 B：`ros2 run demo_nodes_py listener`，看到 `I heard [Hello World]`
+- [x] 记录环境版本：`echo $ROS_DISTRO`、`gz sim --version`、`glxinfo -B | grep "OpenGL renderer"`
+- [x] 确认默认 RMW：`printenv | grep RMW_IMPLEMENTATION` 无输出（默认 Fast DDS，全程不混用）
+- [x] 确认 Python 基线：`python3 --version`（3.12.x）、`source /opt/ros/jazzy/setup.bash && python3 -c "import pytest; print(pytest.__version__)"`
+- [x] 创建包与工作空间：
+  - [x] `mkdir -p ~/ros2_learning/src && cd ~/ros2_learning/src`
+  - [x] `ros2 pkg create --build-type ament_python ros2_learning --dependencies rclpy geometry_msgs turtlesim`
+  - [x] `git init` 并首次 commit
+- [x] GitHub 建 `ros2-learning` 仓库，关联 remote，push 首次 commit
+- [x] 开启博客 Pages（仓库 Settings → Pages → main / docs）
+- [x] 发布开篇帖《从后端开发到 ROS 2 工程部署：10 周学习路线》（改写路线文档的定位与第一周目标）
+- [x] 浏览 r/robotics Wiki 的 rules / get started / FAQ，浏览 ROS Discourse 几个 Jazzy 帖子（只潜水）
+- [x] 记录 IsaacLab 社区入口：GitHub Discussions 与 NVIDIA Omniverse Discord（只看，不投入时间）
 
 ### 验收
-- [ ] talker/listener 互通截图或日志已存
-- [ ] RMW 与 Python/pytest 基线检查结果已记录
-- [ ] 开篇帖链接可访问：______
-- [ ] `git log` 有 1 条工作空间初始化提交
+- [x] talker/listener 互通截图或日志已存
+- [x] RMW 与 Python/pytest 基线检查结果已记录
+- [x] 开篇帖链接可访问：______
+- [x] `git log` 有 1 条工作空间初始化提交
 
 ### 执行记录
 
