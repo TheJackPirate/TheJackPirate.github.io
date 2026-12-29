@@ -16,6 +16,10 @@
 - [第一周行动计划（2026-12-28 至 2027-01-03）](docs/roadmap/week1-plan.md)
 - [第一周任务执行清单（每日任务 + 资料准备 + 记录）](docs/roadmap/week1-execution.md)
 
+### Python 练习
+
+- [Day 1 `circle_driver` 代码与语法说明](docs/python/day1-circle-driver.md)
+
 ### 环境与硬件
 
 - [双系统与 WSL2 开发环境安装清单](docs/setup/env-setup-checklist.md)
