@@ -1,7 +1,7 @@
 # Day 3 Python 练习：`rotate_client` 代码与语法说明
 
 > 来源：[第一周行动计划](../roadmap/week1-plan.md) Day 3 的 `ros2_learning/rotate_client.py` 示例。
-> 用途：理解 ROS 2 Action 客户端的执行流程，并补充 [Day 1 语法说明](day1-circle-driver.md) 未覆盖的 Python 语法。
+> 用途：理解 ROS 2 Action 客户端的执行流程，并补充 [Day 2 语法说明](day2-circle-driver.md) 未覆盖的 Python 语法。
 
 ## 一、代码
 
@@ -169,7 +169,7 @@ self.get_logger().info(f'done, delta={result.delta:.3f} rad')
 
 - 多处方法省略了返回类型标注，如 `def __init__(self):`、`def send(self, theta):`；语法上允许，Day 3 练习要求补全类型标注（`from __future__ import annotations`、`-> None`、`-> bool` 等）。
 - `math.pi / 2` 用到标准库 `math` 和浮点除法 `/`。
-- `main()` 中没有 Day 1 的 `try/except/finally`，直接 `node.destroy_node(); rclpy.shutdown()`；运行中按 `Ctrl+C` 时清理可能不完整，后续可改成 `try/finally` 并用 `rclpy.try_shutdown()`。
+- `main()` 中没有 Day 2 `circle_driver` 的 `try/except/finally`，直接 `node.destroy_node(); rclpy.shutdown()`；运行中按 `Ctrl+C` 时清理可能不完整，后续可改成 `try/finally` 并用 `rclpy.try_shutdown()`。
 - 返回值 `False` 在 `main()` 中未被检查，只打印日志；调用失败时程序不会抛出异常。
 
 ## 四、易错点
@@ -179,3 +179,139 @@ self.get_logger().info(f'done, delta={result.delta:.3f} rad')
 - `feedback_callback` 传 `self.on_feedback()` 是立即调用，应传 `self.on_feedback`。
 - 没启动 `turtlesim_node` 时 `wait_for_server()` 会超时并打印 `action server not available`。
 - 服务端拒收目标时 `goal_handle.accepted` 为 `False`，需要单独处理。
+
+## 五、Python 练习代码（Day 3）
+
+练习要求：给 `RotateClient` 补类型标注；把 `wait_for_server` 的超时路径写成 pytest 用例（`monkeypatch` `server_is_ready` 返回 `False`，断言返回 `False` 且不抛异常）；把 `print` 换成 `get_logger()`，对比 INFO/ERROR 日志级别输出。
+
+### 1. 补全类型标注后的 `rotate_client.py`
+
+```python
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import rclpy
+from rclpy.action import ActionClient
+from rclpy.duration import Duration
+from rclpy.node import Node
+from turtlesim.action import RotateAbsolute
+
+
+class RotateClient(Node):
+    def __init__(self) -> None:
+        super().__init__('rotate_client')
+        self.client: ActionClient = ActionClient(
+            self, RotateAbsolute, '/turtle1/rotate_absolute')
+
+    def wait_for_server(self, timeout_sec: float = 5.0) -> bool:
+        deadline = self.get_clock().now() + Duration(seconds=timeout_sec)
+        while not self.client.server_is_ready() and self.get_clock().now() < deadline:
+            rclpy.spin_once(self, timeout_sec=0.1)
+        return self.client.server_is_ready()
+
+    def send(self, theta: float) -> bool:
+        if not self.wait_for_server():
+            self.get_logger().error('action server not available')
+            return False
+        goal = RotateAbsolute.Goal()
+        goal.theta = theta
+        future = self.client.send_goal_async(
+            goal, feedback_callback=self.on_feedback)
+        rclpy.spin_until_future_complete(self, future)
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().error('goal rejected')
+            return False
+        result_future = goal_handle.get_result_async()
+        rclpy.spin_until_future_complete(self, result_future)
+        result = result_future.result().result
+        self.get_logger().info(f'done, delta={result.delta:.3f} rad')
+        return True
+
+    def on_feedback(self, feedback_msg: Any) -> None:
+        self.get_logger().info(
+            f'remaining={feedback_msg.feedback.remaining:.3f} rad')
+
+
+def main(args: list[str] | None = None) -> None:
+    rclpy.init(args=args)
+    node = RotateClient()
+    try:
+        node.send(math.pi / 2)
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+```
+
+说明：
+
+- 新增 `from __future__ import annotations`、`from typing import Any`。
+- `__init__` 返回 `None`；`wait_for_server` 参数 `timeout_sec: float`、返回 `bool`；`send` 参数 `theta: float`、返回 `bool`；`on_feedback` 的 `feedback_msg` 是 rclpy 包装对象，先用 `Any` 简化；`main` 参数 `list[str] | None`、返回 `None`。
+- `self.client: ActionClient` 标注客户端属性；`main` 中顺手补了 `try/finally` + `rclpy.try_shutdown()`，属于可选清理改进。
+
+### 2. 超时路径测试 `test/test_rotate_client.py`
+
+文件路径：`~/ros2_learning/src/ros2_learning/test/test_rotate_client.py`
+
+```python
+from __future__ import annotations
+
+import rclpy
+
+from ros2_learning.rotate_client import RotateClient
+
+
+def test_wait_for_server_timeout(monkeypatch) -> None:
+    rclpy.init()
+    node = RotateClient()
+    try:
+        monkeypatch.setattr(node.client, 'server_is_ready', lambda: False)
+        assert node.wait_for_server(timeout_sec=0.05) is False
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+```
+
+说明：
+
+- `monkeypatch.setattr(node.client, 'server_is_ready', lambda: False)`：强制认为服务端永远不在线，走超时分支。
+- `timeout_sec=0.05`：测试时缩短超时，避免默认 5 秒拖慢测试。
+- `assert ... is False`：验证超时返回 `False`；若方法抛异常会直接让测试失败，因此同时验证“不抛异常”。
+- `rclpy.init()` / `destroy_node()` / `rclpy.try_shutdown()`：创建节点前初始化、测试结束后清理上下文。
+
+### 3. 日志 `print` → `get_logger()` 与级别对比
+
+原示例已使用 `get_logger()`；若自己写了 `print`，按语义替换：
+
+```python
+# 之前
+print('action server not available')
+
+# 之后
+self.get_logger().error('action server not available')
+```
+
+- `self.get_logger().info(...)`：普通运行信息，带 `[INFO]` 前缀，如 `remaining`、`delta`。
+- `self.get_logger().error(...)`：失败信息，带 `[ERROR]` 前缀，如服务端不可用、目标被拒绝。
+- 默认日志级别为 `INFO`，INFO 与 ERROR 都会显示；把级别改为 `WARN` 或 `ERROR` 后 INFO 被过滤、ERROR 保留；`debug()` 默认不显示。
+- 可用启动参数临时调整级别：
+
+```bash
+ros2 run ros2_learning rotate_client --ros-args --log-level rotate_client:=WARN
+```
+
+### 4. 运行验证
+
+```bash
+cd ~/ros2_learning
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+pytest -q src/ros2_learning/test/test_rotate_client.py
+colcon test --packages-select ros2_learning
+colcon test-result --verbose
+```
+
+预期：`pytest` 1 passed；`colcon test-result` 中 `test_rotate_client` 与 `test_flake8` 均通过。

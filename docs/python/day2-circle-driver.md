@@ -1,4 +1,4 @@
-# Day 1 Python 练习：`circle_driver` 代码与语法说明
+# Day 2 Python 练习：`circle_driver` 代码与语法说明
 
 > 来源：[第一周行动计划](../roadmap/week1-plan.md) Day 2 的 `ros2_learning/circle_driver.py` 示例（含文件位置与目录层级说明）。
 > 用途：作为 Python 工程基线练习的参考，集中解释这个 ROS 2 节点用到的 Python 语法。
@@ -82,3 +82,51 @@ def main(args: list[str] | None = None) -> None:
 - 继承 `Node` 后忘了 `super().__init__('circle_driver')`，`create_publisher` 等父类方法无法工作。
 - 没有 `finally` 清理时，`Ctrl+C` 退出可能留下未销毁的节点和未关闭的 `rclpy` 上下文。
 - 类型标注（如 `-> None`、`list[str] | None`）不影响运行逻辑，不能代替参数校验。
+
+## 四、Python 练习代码（Day 2）
+
+练习要求：写 `test/test_circle_driver.py`，用 `monkeypatch` 替换 `node.pub.publish`，调用一次 `node.tick()`，断言 `linear.x == 2.0` 且 `angular.z == 1.0`。
+
+文件路径：`~/ros2_learning/src/ros2_learning/test/test_circle_driver.py`
+
+```python
+from __future__ import annotations
+
+from geometry_msgs.msg import Twist
+import rclpy
+
+from ros2_learning.circle_driver import CircleDriver
+
+
+def test_tick_publishes_circle_command(monkeypatch) -> None:
+    rclpy.init()
+    node = CircleDriver()
+    try:
+        published: list[Twist] = []
+        monkeypatch.setattr(node.pub, 'publish', published.append)
+        node.tick()
+        assert len(published) == 1
+        assert published[0].linear.x == 2.0
+        assert published[0].angular.z == 1.0
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+```
+
+说明：
+
+- `monkeypatch.setattr(node.pub, 'publish', published.append)` 把发布方法临时替换为 `list.append`，消息只记录不真正发出；测试结束后 pytest 自动还原。
+- `rclpy.init()` 是创建节点前必须调用的初始化；`finally` 中销毁节点并 `try_shutdown()`，避免残留 ROS 上下文。
+- `test/` 下的文件才会被 `colcon test` 收集；`test_circle_driver.py` 放错目录无法被收集。
+
+运行验证：
+
+```bash
+cd ~/ros2_learning
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+pytest -q src/ros2_learning/test/test_circle_driver.py
+colcon test --packages-select ros2_learning
+colcon test-result --verbose
+```
