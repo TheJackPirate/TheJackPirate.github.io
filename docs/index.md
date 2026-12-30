@@ -25,6 +25,10 @@ title: ROS 2 学习路线与第一周计划
 - [Day 2 `circle_driver` 代码与语法说明](python/day2-circle-driver.md)
 - [Day 3 `rotate_client` 代码与语法说明](python/day3-rotate-client.md)
 
+### 笔记
+
+- [第一周思考题与笔记](notes/week1-note.md)
+
 ### 环境与硬件
 
 - [双系统与 WSL2 开发环境安装清单](setup/env-setup-checklist.md)

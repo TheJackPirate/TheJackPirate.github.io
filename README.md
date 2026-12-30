@@ -21,6 +21,10 @@
 - [Day 2 `circle_driver` 代码与语法说明](docs/python/day2-circle-driver.md)
 - [Day 3 `rotate_client` 代码与语法说明](docs/python/day3-rotate-client.md)
 
+### 笔记
+
+- [第一周思考题与笔记](docs/notes/week1-note.md)
+
 ### 环境与硬件
 
 - [双系统与 WSL2 开发环境安装清单](docs/setup/env-setup-checklist.md)
