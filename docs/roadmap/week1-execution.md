@@ -99,33 +99,33 @@
 ## 二、Day 2（周二 12/29）：Topics + Services + 招股书速览
 
 ### 需准备的资料
-- [ ] 官方教程：Understanding topics、Understanding services
-- [ ] 招股书 PDF 打开到目录页，准备关键词搜索
-- [ ] 笔记文件 `notes/day2-notes.md`（可自建）
+- [x] 官方教程：Understanding topics、Understanding services
+- [x] 招股书 PDF 打开到目录页，准备关键词搜索
+- [x] 笔记文件 `notes/day2-notes.md`（可自建）
 
 ### 任务清单
-- [ ] `ros2 run turtlesim turtlesim_node`；`ros2 topic list` 确认 `/turtle1/cmd_vel`、`/turtle1/pose`
-- [ ] `ros2 topic info /turtle1/cmd_vel -v` 确认类型是 `geometry_msgs/msg/Twist`
-- [ ] `ros2 topic echo /turtle1/pose --once`；`ros2 service list | grep turtle`；`ros2 service call /reset std_srvs/srv/Empty`
-- [ ] 命令行发布一次速度：`ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"`
-- [ ] 编写 `circle_driver.py`（10Hz 定时发布 `Twist`，`linear.x=2.0`，`angular.z=1.0`）
-- [ ] Python 工程（30 分钟）：给 `circle_driver.py` 补 `from __future__ import annotations`、类型标注与 `self.get_logger().info(...)`
-- [ ] 编写 `test/test_circle_driver.py`：`monkeypatch` `node.pub.publish`，调用 `node.tick()`，断言 `linear.x == 2.0`、`angular.z == 1.0`；`pytest -q` 通过
-- [ ] `setup.py` 的 `console_scripts` 注册 `circle_driver`，`colcon build --symlink-install`，`source install/setup.bash`
-- [ ] 运行 `ros2 run ros2_learning circle_driver`，确认海龟画出闭合圆（半径 2 m、周期约 6.3 s）
-- [ ] 跑一次 `colcon test --packages-select ros2_learning`，确认新用例被收集且通过
-- [ ] 笔记：`linear.x`/`angular.z` 单位、为什么用 10Hz、为什么要 `source install/setup.bash`
-- [ ] 招股书速览（1.5h），记三个数字：
-  - [ ] 人形毛利率 87.67% → 69.26% → 63.18%（均价 59.34 万 → 16.64 万元）
-  - [ ] 四足毛利率 43.71% → 51.65% → 56.72%
-  - [ ] 募投总计划 42.02 亿元，其中 20.22 亿元投向智能机器人模型研发
-- [ ] 笔记 1 条：宇树“小脑强、大脑补课”对个人路线（先执行层、再模型侧）的启示
+- [x] `ros2 run turtlesim turtlesim_node`；`ros2 topic list` 确认 `/turtle1/cmd_vel`、`/turtle1/pose`
+- [x] `ros2 topic info /turtle1/cmd_vel -v` 确认类型是 `geometry_msgs/msg/Twist`
+- [x] `ros2 topic echo /turtle1/pose --once`；`ros2 service list | grep turtle`；`ros2 service call /reset std_srvs/srv/Empty`
+- [x] 命令行发布一次速度：`ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"`
+- [x] 编写 `circle_driver.py`（10Hz 定时发布 `Twist`，`linear.x=2.0`，`angular.z=1.0`）
+- [x] Python 工程（30 分钟）：给 `circle_driver.py` 补 `from __future__ import annotations`、类型标注与 `self.get_logger().info(...)`
+- [x] 编写 `test/test_circle_driver.py`：`monkeypatch` `node.pub.publish`，调用 `node.tick()`，断言 `linear.x == 2.0`、`angular.z == 1.0`；`pytest -q` 通过
+- [x] `setup.py` 的 `console_scripts` 注册 `circle_driver`，`colcon build --symlink-install`，`source install/setup.bash`
+- [x] 运行 `ros2 run ros2_learning circle_driver`，确认海龟画出闭合圆（半径 2 m、周期约 6.3 s）
+- [x] 跑一次 `colcon test --packages-select ros2_learning`，确认新用例被收集且通过
+- [x] 笔记：`linear.x`/`angular.z` 单位、为什么用 10Hz、为什么要 `source install/setup.bash`
+- [x] 招股书速览（1.5h），记三个数字：
+  - [x] 人形毛利率 87.67% → 69.26% → 63.18%（均价 59.34 万 → 16.64 万元）
+  - [x] 四足毛利率 43.71% → 51.65% → 56.72%
+  - [x] 募投总计划 42.02 亿元，其中 20.22 亿元投向智能机器人模型研发
+- [x] 笔记 1 条：宇树“小脑强、大脑补课”对个人路线（先执行层、再模型侧）的启示
 
 ### 验收
-- [ ] 海龟画圆截图已存
-- [ ] `circle_driver.py` 已 commit（提交信息写清做了什么）
-- [ ] `test_circle_driver.py` 在本地 `pytest -q` 与 `colcon test` 中通过
-- [ ] 招股书笔记 3 个数字完整
+- [x] 海龟画圆截图已存
+- [x] `circle_driver.py` 已 commit（提交信息写清做了什么）
+- [x] `test_circle_driver.py` 在本地 `pytest -q` 与 `colcon test` 中通过
+- [x] 招股书笔记 3 个数字完整
 
 ### 执行记录
 
