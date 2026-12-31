@@ -332,7 +332,7 @@ data_files=[
 **下午（1.5h）：综述精读**
 
 - 读 *Learning-based legged locomotion: State of the art and future perspectives*（Ha, Lee, van de Panne, Xie, Yu, Khadiv；IJRR 2025, 44(8):1396–1427；DOI `10.1177/02783649241312698`；免费预印本：<https://arxiv.org/abs/2406.01152>，PDF：<https://arxiv.org/pdf/2406.01152>）。
-- 只读摘要、引言前两段、结论，提取三点写进笔记：
+- 选读以下部分（约 1.5h，不必通读全文）：摘要、引言前两段、§1.3 Control and Learning Algorithms、§5 Sim-to-Real Transfer、§8 开放问题/未来方向（至少看小节标题）、§10 Conclusions；据此提炼三点写进笔记（下面三点需结合正文，仅读摘要/引言/结论提取不出来）：
   1. 模型型（optimal control）与学习型（RL/模仿学习）的分界：一个依赖动力学模型求局部最优，一个靠采样优化策略；两者互补。
   2. 当前四足运动控制的主要瓶颈：从“能走”转向复杂地形、鲁棒恢复、统一控制与任务耦合。
   3. Sim2Real 相关挑战：传感器噪声、执行器延迟与建模误差、仿真到现实的分布差异。

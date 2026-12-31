@@ -197,7 +197,7 @@
 
 ### 需准备的资料
 - [ ] 官方教程：Launch（Creating launch files）
-- [ ] 综述论文（只读摘要、引言前两段、结论）
+- [ ] 综述论文（选读摘要、引言前两段、§1.3、§5、§8、§10 结论）
 - [ ] Turtlesim 已知路径：`turtlesim_node` 与 `ros2_learning` 的可执行名
 
 ### 任务清单
@@ -206,7 +206,7 @@
 - [ ] `package.xml` 补 `<exec_depend>launch</exec_depend>` 与 `<exec_depend>launch_ros</exec_depend>`
 - [ ] `colcon build --symlink-install && source install/setup.bash && ros2 launch ros2_learning bringup_turtle.launch.py`
 - [ ] 验收：`ros2 node list` 同时出现 `/turtlesim` 与 `/rotate_client`；客户端打印 `delta` 后退出，turtlesim 保持运行
-- [ ] 综述笔记三点：
+- [ ] 综述笔记三点（需结合正文 §1.3/§5/§8/§10 提炼）：
   - [ ] 模型型（optimal control）与学习型（RL / 模仿学习）的分界与互补
   - [ ] 当前四足运动控制主要瓶颈（复杂地形、鲁棒恢复、统一控制、任务耦合）
   - [ ] Sim2Real 挑战（传感器噪声、执行器延迟、建模误差）
