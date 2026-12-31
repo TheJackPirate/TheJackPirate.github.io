@@ -7,15 +7,15 @@
 
 ### 1. `linear.x` 与 `angular.z` 的单位分别是什么？
 
-答：
+答：linear.x 的单位是m, angular.z 的单位是rad（弧度）
 
 ### 2. 为什么 `circle_driver` 用 10Hz 发布 `Twist`？
 
-答：
+答：turtlesim 对 `/turtle1/cmd_vel` 有超时机制：超过约 1 秒收不到新的 `Twist` 就会自动停车。`circle_driver` 用 `create_timer(0.1, self.tick)` 每 0.1 秒发布一次（10Hz），持续刷新速度指令，既不会触发 1 秒超时，也不会像高频发布那样浪费 CPU/DDS 带宽；如果只用 `--once` 发一次，海龟约 1 秒后就会停下，画不出完整圆。
 
 ### 3. `colcon build` 后为什么要 `source install/setup.bash`？
 
-答：
+答：`colcon build` 只是把构建产物和生成脚本写入 `build/`、`install/`，不会修改当前 shell 的环境变量。`source install/setup.bash` 在当前终端执行生成的脚本，把工作空间的 `install/ros2_learning` 加入 `AMENT_PREFIX_PATH`，把 `install/ros2_learning/lib/ros2_learning` 加入 `PATH`（`ros2 run` 找可执行文件），并把 Python 包路径加入 `PYTHONPATH`（让 `import ros2_learning` 成功）。不 source 时会报找不到包/找不到可执行文件；每个新终端都需要 source，或在 `~/.bashrc` 里自动加载。
 
 ### 4. 宇树“小脑强、大脑补课”对个人路线（先执行层、再模型侧）的启示是什么？
 
