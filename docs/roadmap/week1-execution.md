@@ -165,6 +165,13 @@
 | `huggingface/lerobot` | Python | 非 ROS 2 包，无 ROS 2 版本要求；Python ≥ 3.12（支持 3.12/3.13）；仿真可选 `aloha`/`pusht`/`libero`/`metaworld` extras | PyTorch、Transformers、datasets、huggingface_hub、numpy、OpenCV、safetensors；SO-101 真机需 `lerobot[feetech]`（rustypot + pyserial） | W8–W9 |
 | `isaac-sim/IsaacLab` | Python（依赖 CUDA/Isaac Sim 扩展） | 非 ROS 2 包；当前 3.1.0 对应 Isaac Sim 6.3（旧版见兼容表）；需 NVIDIA RTX GPU（RT Core）+ CUDA | Isaac Sim/Omniverse、PyTorch、CUDA、Newton/PhysX 等后端；现有 AMD/GTX 16 系显卡跑不了，只读认知 | 不实操 |
 
+> **快速查看方法（不 clone）**：
+> 1. 打开仓库，切到对应发行版分支（Jazzy 找 `jazzy`；默认分支可能是 `rolling` 或 `main`）。
+> 2. 语言：顶层有 `rclpy`、`setup.py`、`pyproject.toml` 多为 Python；有 `rclcpp`、`CMakeLists.txt`、`.cpp` 为 C++。
+> 3. 版本/仿真：看 README 的 Build Status、Quick Start 与分支名；`package.xml` 的 `<depend>`/`<exec_depend>` 里搜 `ros_gz`、`gz_sim`、`ros2_control`。
+> 4. Python 项目看 `pyproject.toml` 的 `requires-python`、`dependencies` 和 `extras`。
+> 5. 每个仓库只记“语言 / 版本或仿真要求 / 关键依赖”3 项填表；不 clone、不安装。
+
 - [ ] 笔记回答：为什么 Action 适合“下发导航目标 / 机械臂轨迹”，而不是 Topic 或 Service？
 
 ### 验收
