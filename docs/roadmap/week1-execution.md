@@ -143,18 +143,18 @@
 ## 三、Day 3（周三 12/30）：Action 重点突破 + GitHub 仓库筛选
 
 ### 需准备的资料
-- [ ] 官方教程：Understanding actions
-- [ ] 6 个 GitHub 仓库链接（见 0.3 表），只看 README 前半部分与依赖文件
-- [ ] 笔记文件 `notes/day3-notes.md`
+- [x] 官方教程：Understanding actions
+- [x] 6 个 GitHub 仓库链接（见 0.3 表），只看 README 前半部分与依赖文件
+- [x] 笔记文件 `notes/day3-notes.md`
 
 ### 任务清单
-- [ ] `ros2 run turtlesim turtlesim_node`
-- [ ] `ros2 action list -t`；`ros2 interface show turtlesim/action/RotateAbsolute`（Goal `theta` / Result `delta` / Feedback `remaining`）
-- [ ] 命令行验证：`ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback`
-- [ ] 编写 `rotate_client.py`：`ActionClient` + `wait_for_server`（带超时轮询）+ `send_goal_async(goal, feedback_callback=...)` + `get_result_async()` + `.result.result`
-- [ ] 注册 `rotate_client`，build 后运行，确认打印 `remaining` 递减和最终 `delta`
-- [ ] Python 工程（30 分钟）：给 `RotateClient` 补类型标注；写 `test/test_rotate_client.py`，`monkeypatch` `server_is_ready` 返回 `False`，断言 `wait_for_server` 超时返回 `False` 且不抛异常；对比 `get_logger().info/warn/error` 输出
-- [ ] 填表：6 个仓库的语言 / ROS 2 版本要求 / 依赖的中间件或仿真器
+- [x] `ros2 run turtlesim turtlesim_node`
+- [x] `ros2 action list -t`；`ros2 interface show turtlesim/action/RotateAbsolute`（Goal `theta` / Result `delta` / Feedback `remaining`）
+- [x] 命令行验证：`ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 1.57}" --feedback`
+- [x] 编写 `rotate_client.py`：`ActionClient` + `wait_for_server`（带超时轮询）+ `send_goal_async(goal, feedback_callback=...)` + `get_result_async()` + `.result.result`
+- [x] 注册 `rotate_client`，build 后运行，确认打印 `remaining` 递减和最终 `delta`
+- [x] Python 工程（30 分钟）：给 `RotateClient` 补类型标注；写 `test/test_rotate_client.py`，`monkeypatch` `server_is_ready` 返回 `False`，断言 `wait_for_server` 超时返回 `False` 且不抛异常；对比 `get_logger().info/warn/error` 输出
+- [x] 填表：6 个仓库的语言 / ROS 2 版本要求 / 依赖的中间件或仿真器
 
 | 仓库 | 语言 | ROS 2 版本 / 仿真要求 | 依赖中间件或关键包 | 对应周次 |
 | --- | --- | --- | --- | --- |
@@ -172,13 +172,13 @@
 > 4. Python 项目看 `pyproject.toml` 的 `requires-python`、`dependencies` 和 `extras`。
 > 5. 每个仓库只记“语言 / 版本或仿真要求 / 关键依赖”3 项填表；不 clone、不安装。
 
-- [ ] 笔记回答：为什么 Action 适合“下发导航目标 / 机械臂轨迹”，而不是 Topic 或 Service？
+- [x] 笔记回答：为什么 Action 适合“下发导航目标 / 机械臂轨迹”，而不是 Topic 或 Service？
 
 ### 验收
-- [ ] `rotate_client.py` 运行日志（含 `remaining` 与 `delta`）已存
-- [ ] `test_rotate_client.py` 超时路径用例通过
-- [ ] 仓库表格 6 行填写完整
-- [ ] 代码已 commit
+- [x] `rotate_client.py` 运行日志（含 `remaining` 与 `delta`）已存
+- [x] `test_rotate_client.py` 超时路径用例通过
+- [x] 仓库表格 6 行填写完整
+- [x] 代码已 commit
 
 ### 执行记录
 
