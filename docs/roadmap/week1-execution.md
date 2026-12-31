@@ -158,12 +158,12 @@
 
 | 仓库 | 语言 | ROS 2 版本 / 仿真要求 | 依赖中间件或关键包 | 对应周次 |
 | --- | --- | --- | --- | --- |
-| `ros2/examples` |  |  |  |  |
-| `ROBOTIS-GIT/turtlebot3_simulations` |  |  |  |  |
-| `ros-navigation/navigation2` |  |  |  |  |
-| `moveit/moveit2` |  |  |  |  |
-| `huggingface/lerobot` |  |  |  |  |
-| `isaac-sim/IsaacLab` |  |  |  |  |
+| `ros2/examples` | C++/Python | Jazzy 用 `jazzy` 分支（默认 `rolling`）；无仿真器 | `rclcpp`/`rclpy`、`std_msgs`、`example_interfaces`、`launch_ros`；默认 DDS（Fast DDS） | W1–W2 |
+| `ROBOTIS-GIT/turtlebot3_simulations` | C++/Python | Jazzy 用 `jazzy` 分支；Gazebo Harmonic（`gz_sim` 8.x）+ `ros_gz` | `ros_gz_sim`、`ros_gz_bridge`、`ros_gz_image`、`gz_sim_vendor`、`turtlebot3`、`sensor_msgs`、`tf2` | W3–W4 |
+| `ros-navigation/navigation2` | C++/Python | Jazzy 用 `jazzy` 分支；仿真示例需 Gazebo + TurtleBot3 | `nav2_*`（planner/controller/bt_navigator/behaviors）、`nav2_msgs`、`pluginlib`、`tf2`、`BehaviorTree.CPP`、`nav2_simple_commander`；示例含 `ros_gz_bridge`、`slam_toolbox`、`diff_drive_controller` | W4–W5 |
+| `moveit/moveit2` | C++/Python（`moveit_py`） | Jazzy 用 `jazzy` 分支；仿真可选 Gazebo + `ros2_control`，配置/可视化用 RViz + MoveIt Setup Assistant | `moveit_core`、`moveit_ros_planning_interface`、`moveit_ros_planning`、`pluginlib`、`OMPL`、`FCL`、`Eigen`、`pybind11`（moveit_py）、`rclcpp`/`rclpy` | W6–W7 |
+| `huggingface/lerobot` | Python | 非 ROS 2 包，无 ROS 2 版本要求；Python ≥ 3.12（支持 3.12/3.13）；仿真可选 `aloha`/`pusht`/`libero`/`metaworld` extras | PyTorch、Transformers、datasets、huggingface_hub、numpy、OpenCV、safetensors；SO-101 真机需 `lerobot[feetech]`（rustypot + pyserial） | W8–W9 |
+| `isaac-sim/IsaacLab` | Python（依赖 CUDA/Isaac Sim 扩展） | 非 ROS 2 包；当前 3.1.0 对应 Isaac Sim 6.3（旧版见兼容表）；需 NVIDIA RTX GPU（RT Core）+ CUDA | Isaac Sim/Omniverse、PyTorch、CUDA、Newton/PhysX 等后端；现有 AMD/GTX 16 系显卡跑不了，只读认知 | 不实操 |
 
 - [ ] 笔记回答：为什么 Action 适合“下发导航目标 / 机械臂轨迹”，而不是 Topic 或 Service？
 
